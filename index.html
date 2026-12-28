@@ -1,130 +1,797 @@
-<!-- ... existing code ... -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1.5">رمز المرور (PIN)</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-key absolute right-3.5 top-3.5 text-slate-400 text-sm"></i>
-                            <input type="password" id="adminPinInput" inputmode="numeric" maxlength="6" required placeholder="أدخل رمز المرور"
-                                class="w-full pr-10 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-navy-500 focus:bg-white transition">
-                        </div>
-                        <p id="adminPinError" class="text-xs text-rose-600 font-bold mt-1.5 hidden">
-                            <i class="fa-solid fa-circle-exclamation ml-1"></i> رمز المرور غير صحيح
-                        </p>
-                    </div>
-<!-- ... existing code ... -->
-        // 2. App State
-        const todayStr = new Date().toISOString().split('T')[0];
-        const ADMIN_PIN = '1024';
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'aljasra-hader-2026';
-<!-- ... existing code ... -->
-        function renderManageScreen() {
-            if (state.role !== 'admin') return;
-            const clsFilter = document.getElementById('manageClassFilter').value;
-<!-- ... existing code ... -->
-            container.querySelectorAll('.edit-student-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if (state.role !== 'admin') {
-                        showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error');
-                        return;
-                    }
-                    const s = state.students.find(x => x.id === btn.dataset.editId);
-                    if (!s) return;
-                    document.getElementById('editStudentId').value = s.id;
-                    document.getElementById('editStudentName').value = s.name;
-                    document.getElementById('editStudentClass').value = s.cls;
-                    const modal = document.getElementById('editModal');
-                    modal.classList.remove('hidden');
-                    modal.classList.add('flex');
-                });
-            });
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاضر - نظام حصر غياب الطلبة | مدرسة الجسرة الابتدائية للبنين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+    .toast-enter { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-            container.querySelectorAll('.del-student-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if (state.role !== 'admin') {
-                        showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error');
-                        return;
-                    }
-                    const id = btn.dataset.delId;
-                    state.students = state.students.filter(s => s.id !== id);
-                    saveRosterToCloud();
-                    renderAll();
-                    showToast('تم حذف الطالب');
-                });
-            });
+  <!-- الشريط العلوي -->
+  <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-emerald-700/80 border border-emerald-400/30 flex items-center justify-center text-xl font-extrabold">
+          <i class="fa-solid fa-school"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight">حاضر — نظام حصر غياب الطلبة</h1>
+          <p class="text-xs text-emerald-200">وزارة التربية والتعليم • مدرسة الجسرة الابتدائية للبنين • المنطقة 1</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="syncBadge" class="text-xs px-3 py-1.5 rounded-full bg-emerald-800 text-emerald-100 flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-notch fa-spin"></i> جاري الربط...
+        </span>
+        <button id="logoutBtn" class="hidden text-xs px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 font-bold transition">
+          <i class="fa-solid fa-right-from-bracket ml-1"></i> خروج
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- شاشة الدخول -->
+  <main id="loginScreen" class="flex-1 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-6 space-y-5">
+      <div class="text-center space-y-1">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl">
+          <i class="fa-solid fa-clipboard-user"></i>
+        </div>
+        <h2 class="text-xl font-extrabold text-slate-900">تسجيل الدخول</h2>
+        <p class="text-xs text-slate-500">اختر صفك لتسجيل الحضور أو ادخل كإدارة المدرسة</p>
+      </div>
+
+      <!-- تبويب الدور -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+        <button type="button" id="tabTeacher" class="py-2 rounded-lg text-sm font-bold bg-white text-emerald-900 shadow-sm">
+          معلم صف
+        </button>
+        <button type="button" id="tabAdmin" class="py-2 rounded-lg text-sm font-bold text-slate-600">
+          إدارة المدرسة
+        </button>
+      </div>
+
+      <!-- نموذج المعلم -->
+      <form id="teacherLoginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">اختر الشعبة / الصف</label>
+          <select id="teacherClassSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم المعلم (اختياري)</label>
+          <input type="text" id="teacherNameInput" placeholder="مثال: أ. محمد حسن" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">
+          دخول كمعلم صف
+        </button>
+      </form>
+
+      <!-- نموذج الإدارة -->
+      <form id="adminLoginForm" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">رمز المرور (PIN)</label>
+          <div class="relative">
+            <i class="fa-solid fa-key absolute right-3.5 top-3 text-slate-400"></i>
+            <input type="password" id="adminPinInput" inputmode="numeric" placeholder="أدخل رمز المرور" class="w-full pr-10 pl-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <p id="adminPinError" class="hidden text-xs text-rose-600 font-bold mt-1.5">
+            <i class="fa-solid fa-circle-exclamation ml-1"></i> رمز المرور غير صحيح
+          </p>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+          دخول الإدارة
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- التطبيق الرئيسي -->
+  <main id="appScreen" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+    <!-- شريط التحكم والتاريخ -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <span id="rolePill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900"></span>
+        <div class="flex items-center gap-2">
+          <label for="datePicker" class="text-xs font-bold text-slate-600">التاريخ:</label>
+          <input type="date" id="datePicker" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold" />
+        </div>
+        <div id="adminClassFilterWrap" class="hidden items-center gap-2">
+          <label for="adminClassFilter" class="text-xs font-bold text-slate-600">الصف:</label>
+          <select id="adminClassFilter" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold"></select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="refreshBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+          <i class="fa-solid fa-rotate ml-1"></i> تحديث فوري
+        </button>
+        <button id="exportCsvBtn" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+          <i class="fa-solid fa-file-csv ml-1"></i> تصدير CSV
+        </button>
+        <button id="whatsappBtn" class="px-3 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold">
+          <i class="fa-brands fa-whatsapp ml-1"></i> تقرير واتساب
+        </button>
+      </div>
+    </section>
+
+    <!-- بطاقات الإحصاء -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4">
+        <p class="text-xs text-slate-500 font-bold">إجمالي الطلبة</p>
+        <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-emerald-200 p-4">
+        <p class="text-xs text-emerald-700 font-bold">حاضر</p>
+        <p id="statPresent" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-rose-200 p-4">
+        <p class="text-xs text-rose-700 font-bold">غائب</p>
+        <p id="statAbsent" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-amber-200 p-4">
+        <p class="text-xs text-amber-700 font-bold">متأخر / مستأذن</p>
+        <p id="statLate" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- تبويبات الداخلية -->
+    <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
+      <button id="navAttendance" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-900 text-white">
+        كشف الحضور والغياب
+      </button>
+      <button id="navManage" class="hidden px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-700">
+        إدارة الطلبة والصفوف (الإدارة فقط)
+      </button>
+    </div>
+
+    <!-- قسم الحضور -->
+    <section id="attendanceSection" class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <input type="text" id="searchInput" placeholder="بحث باسم الطالب..." class="w-full sm:w-72 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+        <div class="flex items-center gap-2">
+          <button id="markAllPresentBtn" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200">
+            تحديد الكل حاضر
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-right text-sm">
+          <thead class="bg-slate-50 text-slate-600 text-xs">
+            <tr>
+              <th class="py-3 px-4">#</th>
+              <th class="py-3 px-4">اسم الطالب</th>
+              <th class="py-3 px-4">الصف</th>
+              <th class="py-3 px-4">الحالة</th>
+              <th class="py-3 px-4">ملاحظة</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- قسم إدارة الطلاب (للإدارة فقط) -->
+    <section id="manageSection" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="font-extrabold text-slate-900">إضافة طالب جديد</h3>
+          <button id="resetRosterBtn" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200">
+            <i class="fa-solid fa-rotate-left ml-1"></i> استعادة القائمة الأصلية (211 طالباً)
+          </button>
+        </div>
+
+        <form id="addStudentForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input type="text" id="newStudentName" placeholder="الاسم الثلاثي للطالب" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <select id="newStudentClass" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
+          <button type="submit" class="rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm py-2">
+            إضافة الطالب
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center gap-3">
+          <select id="manageClassFilter" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold"></select>
+          <input type="text" id="manageSearchInput" placeholder="بحث في قائمة الإدارة..." class="rounded-xl border border-slate-300 px-3 py-2 text-xs flex-1 min-w-[200px]" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-sm">
+            <thead class="bg-slate-50 text-slate-600 text-xs">
+              <tr>
+                <th class="py-3 px-4">#</th>
+                <th class="py-3 px-4">اسم الطالب</th>
+                <th class="py-3 px-4">الصف</th>
+                <th class="py-3 px-4">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="manageTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة تعديل طالب -->
+  <div id="editModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <h3 class="font-extrabold text-slate-900">تعديل بيانات الطالب</h3>
+      <form id="editStudentForm" class="space-y-3">
+        <input type="hidden" id="editStudentId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">اسم الطالب</label>
+          <input type="text" id="editStudentName" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">الصف</label>
+          <select id="editStudentClass" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelEditBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد الاستعادة -->
+  <div id="confirmResetModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl text-center">
+      <h3 class="font-extrabold text-slate-900">تأكيد استعادة القائمة الأصلية</h3>
+      <p class="text-xs text-slate-600">سيتم استبدال قائمة الطلاب الحالية بالقائمة الافتراضية (211 طالباً).</p>
+      <div class="flex justify-center gap-2">
+        <button id="confirmResetNoBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">تراجع</button>
+        <button id="confirmResetYesBtn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">نعم، استعادة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار Toast -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg opacity-0 transition-all duration-200 pointer-events-none"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import {
+      getFirestore, doc, setDoc, onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    const ADMIN_PIN = '1024';
+    const CLASSES = [
+      '1/1', '1/2', '2/1', '2/2', '3/1', '4/1', '5/1', '6/1', '6/2'
+    ];
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyDemo-AlJasraAttendanceKey',
+      authDomain: 'aljasra-attendance.firebaseapp.com',
+      projectId: 'aljasra-attendance',
+      storageBucket: 'aljasra-attendance.appspot.com',
+      messagingSenderId: '000000000000',
+      appId: '1:000000000000:web:aljasraattendance'
+    };
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    const STORAGE_ROSTER_KEY = 'aljasra_hader_roster_v1';
+    const STORAGE_ATT_KEY = 'aljasra_hader_attendance_v1';
+
+    function buildInitialStudents() {
+      const counts = {
+        '1/1': 24, '1/2': 24, '2/1': 24, '2/2': 23,
+        '3/1': 24, '4/1': 24, '5/1': 23, '6/1': 23, '6/2': 22
+      };
+      const list = [];
+      let idx = 1;
+      for (const cls of CLASSES) {
+        const n = counts[cls] || 20;
+        for (let i = 1; i <= n; i++) {
+          list.push({ id: `stu_${cls.replace('/', '_')}_${i}`, name: `طالب ${idx} (${cls})`, cls });
+          idx++;
         }
-<!-- ... existing code ... -->
-            // Add Student
-            document.getElementById('addStudentForm').addEventListener('submit', (e) => {
-                e.preventDefault();
-                if (state.role !== 'admin') {
-                    showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error');
-                    return;
-                }
-                const name = document.getElementById('newStudentName').value.trim();
-                const cls = document.getElementById('newStudentClass').value;
-                if (!name) return;
-                state.students.push({ id: `s_${Date.now()}`, name, cls });
-                document.getElementById('newStudentName').value = '';
-                saveRosterToCloud();
-                renderAll();
-                showToast(`تم إضافة الطالب إلى صف ${cls}`);
-            });
+      }
+      return list;
+    }
 
-            // Manage Filter & Search
-            document.getElementById('manageClassFilter').addEventListener('change', renderManageScreen);
-            document.getElementById('manageSearchInput').addEventListener('input', renderManageScreen);
+    const state = {
+      role: null, // 'teacher' | 'admin'
+      teacherClass: CLASSES[0],
+      teacherName: '',
+      date: todayStr,
+      students: loadLocalRoster(),
+      attendanceByDate: loadLocalAttendance(),
+      activeTab: 'attendance',
+      db: null,
+      unsubRoster: null,
+      unsubAtt: null
+    };
 
-            // Edit Modal
-            document.getElementById('cancelEditBtn').addEventListener('click', () => {
-                document.getElementById('editModal').classList.add('hidden');
-                document.getElementById('editModal').classList.remove('flex');
-            });
-
-            document.getElementById('editStudentForm').addEventListener('submit', (e) => {
-                e.preventDefault();
-                if (state.role !== 'admin') {
-                    showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error');
-                    return;
-                }
-                const id = document.getElementById('editStudentId').value;
-                const name = document.getElementById('editStudentName').value.trim();
-                const cls = document.getElementById('editStudentClass').value;
-                const student = state.students.find(s => s.id === id);
-                if (student) {
-                    student.name = name;
-                    student.cls = cls;
-                    saveRosterToCloud();
-                    renderAll();
-                    showToast('تم تحديث بيانات الطالب');
-                }
-                document.getElementById('editModal').classList.add('hidden');
-                document.getElementById('editModal').classList.remove('flex');
-            });
-
-            // Reset Roster Modal
-            const resetModal = document.getElementById('confirmResetModal');
-            document.getElementById('resetRosterBtn').addEventListener('click', () => {
-                if (state.role !== 'admin') {
-                    showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error');
-                    return;
-                }
-                resetModal.classList.remove('hidden');
-                resetModal.classList.add('flex');
-            });
-            document.getElementById('confirmResetNoBtn').addEventListener('click', () => {
-                resetModal.classList.add('hidden');
-                resetModal.classList.remove('flex');
-            });
-            document.getElementById('confirmResetYesBtn').addEventListener('click', () => {
-                if (state.role !== 'admin') {
-                    showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error');
-                    return;
-                }
-                state.students = buildInitialStudents();
-                saveRosterToCloud();
-                renderAll();
-                resetModal.classList.add('hidden');
-                resetModal.classList.remove('flex');
-                showToast('تمت استعادة القائمة الأصلية (211 طالباً)');
-            });
+    function loadLocalRoster() {
+      try {
+        const raw = localStorage.getItem(STORAGE_ROSTER_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
         }
-<!-- ... existing code ... -->
+      } catch (_) {}
+      return buildInitialStudents();
+    }
+
+    function loadLocalAttendance() {
+      try {
+        const raw = localStorage.getItem(STORAGE_ATT_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return {};
+    }
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 left-5 z-50 px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg transition-all duration-200 ${
+        type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'
+      }`;
+      el.style.opacity = '1';
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.opacity = '0'; }, 2600);
+    }
+
+    function setSyncBadge(text, ok = false) {
+      const badge = document.getElementById('syncBadge');
+      badge.innerHTML = `<i class="fa-solid ${ok ? 'fa-cloud-check' : 'fa-circle-notch fa-spin'}"></i> ${text}`;
+    }
+
+    async function initFirebase() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        state.db = getFirestore(app);
+        try {
+          await signInAnonymously(auth);
+        } catch (_) {
+          // الاستمرار بالاستماع حتى لو كانت المصادقة المجهولة غير مفعلة
+        }
+        subscribeCloud();
+        setSyncBadge('متصل بـ Firestore', true);
+      } catch (_) {
+        setSyncBadge('وضع محلي (بدون سحابة)', false);
+      }
+    }
+
+    function subscribeCloud() {
+      if (!state.db) return;
+      if (state.unsubRoster) state.unsubRoster();
+      if (state.unsubAtt) state.unsubAtt();
+
+      const rosterRef = doc(state.db, 'aljasra_hader', 'roster');
+      state.unsubRoster = onSnapshot(rosterRef, (snap) => {
+        if (snap.exists() && Array.isArray(snap.data().students) && snap.data().students.length) {
+          state.students = snap.data().students;
+          localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(state.students));
+          renderAll();
+        }
+      }, () => {});
+
+      attachAttendanceListener();
+    }
+
+    function attachAttendanceListener() {
+      if (!state.db) return;
+      if (state.unsubAtt) state.unsubAtt();
+      const attRef = doc(state.db, 'aljasra_hader', `attendance_${state.date}`);
+      state.unsubAtt = onSnapshot(attRef, (snap) => {
+        if (snap.exists() && snap.data().records) {
+          state.attendanceByDate[state.date] = snap.data().records;
+          localStorage.setItem(STORAGE_ATT_KEY, JSON.stringify(state.attendanceByDate));
+          renderAll();
+        }
+      }, () => {});
+    }
+
+    async function saveRosterToCloud() {
+      localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(state.students));
+      if (!state.db) return;
+      try {
+        await setDoc(doc(state.db, 'aljasra_hader', 'roster'), {
+          students: state.students,
+          updatedAt: new Date().toISOString()
+        });
+      } catch (_) {}
+    }
+
+    async function saveAttendanceToCloud() {
+      localStorage.setItem(STORAGE_ATT_KEY, JSON.stringify(state.attendanceByDate));
+      if (!state.db) return;
+      try {
+        await setDoc(doc(state.db, 'aljasra_hader', `attendance_${state.date}`), {
+          date: state.date,
+          records: state.attendanceByDate[state.date] || {},
+          updatedAt: new Date().toISOString()
+        });
+      } catch (_) {}
+    }
+
+    function populateClassSelects() {
+      const teacherSel = document.getElementById('teacherClassSelect');
+      teacherSel.innerHTML = CLASSES.map(c => `<option value="${c}">الصف ${c}</option>`).join('');
+
+      const adminFilter = document.getElementById('adminClassFilter');
+      adminFilter.innerHTML = `<option value="ALL">جميع الصفوف (9 شعب)</option>` +
+        CLASSES.map(c => `<option value="${c}">الصف ${c}</option>`).join('');
+
+      const newCls = document.getElementById('newStudentClass');
+      const editCls = document.getElementById('editStudentClass');
+      const manageFilter = document.getElementById('manageClassFilter');
+
+      const opts = CLASSES.map(c => `<option value="${c}">الصف ${c}</option>`).join('');
+      newCls.innerHTML = opts;
+      editCls.innerHTML = opts;
+      manageFilter.innerHTML = `<option value="ALL">جميع الصفوف</option>` + opts;
+    }
+
+    function getVisibleStudents() {
+      const q = (document.getElementById('searchInput').value || '').trim();
+      let list = state.students;
+      if (state.role === 'teacher') {
+        list = list.filter(s => s.cls === state.teacherClass);
+      } else {
+        const cls = document.getElementById('adminClassFilter').value;
+        if (cls && cls !== 'ALL') list = list.filter(s => s.cls === cls);
+      }
+      if (q) list = list.filter(s => s.name.includes(q));
+      return list;
+    }
+
+    function renderStats(list) {
+      const recs = state.attendanceByDate[state.date] || {};
+      let present = 0, absent = 0, late = 0;
+      for (const s of list) {
+        const st = recs[s.id]?.status || 'present';
+        if (st === 'absent') absent++;
+        else if (st === 'late' || st === 'excused') late++;
+        else present++;
+      }
+      document.getElementById('statTotal').textContent = list.length;
+      document.getElementById('statPresent').textContent = present;
+      document.getElementById('statAbsent').textContent = absent;
+      document.getElementById('statLate').textContent = late;
+    }
+
+    function renderAttendanceTable() {
+      const list = getVisibleStudents();
+      renderStats(list);
+      const recs = state.attendanceByDate[state.date] || {};
+      const tbody = document.getElementById('attendanceTableBody');
+
+      tbody.innerHTML = list.map((s, i) => {
+        const rec = recs[s.id] || { status: 'present', note: '' };
+        const st = rec.status;
+        const btnCls = (target, activeCls) =>
+          `px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+            st === target ? activeCls : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+          }`;
+
+        return `
+          <tr data-id="${s.id}">
+            <td class="py-2.5 px-4 text-xs text-slate-500">${i + 1}</td>
+            <td class="py-2.5 px-4 font-bold text-slate-900">${s.name}</td>
+            <td class="py-2.5 px-4 text-xs font-bold text-emerald-800">${s.cls}</td>
+            <td class="py-2.5 px-4">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-status="present" class="${btnCls('present', 'bg-emerald-600 text-white border-emerald-600')}">حاضر</button>
+                <button type="button" data-status="absent" class="${btnCls('absent', 'bg-rose-600 text-white border-rose-600')}">غائب</button>
+                <button type="button" data-status="late" class="${btnCls('late', 'bg-amber-500 text-white border-amber-500')}">متأخر</button>
+                <button type="button" data-status="excused" class="${btnCls('excused', 'bg-sky-600 text-white border-sky-600')}">مستأذن</button>
+              </div>
+            </td>
+            <td class="py-2.5 px-4">
+              <input type="text" data-note="${s.id}" value="${rec.note || ''}" placeholder="ملاحظة..." class="w-36 rounded-lg border border-slate-200 px-2 py-1 text-xs" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderManageScreen() {
+      if (state.role !== 'admin') return;
+      const clsFilter = document.getElementById('manageClassFilter').value;
+      const q = (document.getElementById('manageSearchInput').value || '').trim();
+      let list = state.students;
+      if (clsFilter && clsFilter !== 'ALL') list = list.filter(s => s.cls === clsFilter);
+      if (q) list = list.filter(s => s.name.includes(q));
+
+      const tbody = document.getElementById('manageTableBody');
+      tbody.innerHTML = list.map((s, i) => `
+        <tr>
+          <td class="py-2.5 px-4 text-xs text-slate-500">${i + 1}</td>
+          <td class="py-2.5 px-4 font-bold">${s.name}</td>
+          <td class="py-2.5 px-4 text-xs font-bold text-emerald-800">${s.cls}</td>
+          <td class="py-2.5 px-4 flex gap-2">
+            <button type="button" data-edit-id="${s.id}" class="edit-student-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">تعديل</button>
+            <button type="button" data-del-id="${s.id}" class="del-student-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">حذف</button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('.edit-student-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+          const s = state.students.find(x => x.id === btn.dataset.editId);
+          if (!s) return;
+          document.getElementById('editStudentId').value = s.id;
+          document.getElementById('editStudentName').value = s.name;
+          document.getElementById('editStudentClass').value = s.cls;
+          const modal = document.getElementById('editModal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        });
+      });
+
+      tbody.querySelectorAll('.del-student-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+          state.students = state.students.filter(s => s.id !== btn.dataset.delId);
+          saveRosterToCloud();
+          renderAll();
+          showToast('تم حذف الطالب');
+        });
+      });
+    }
+
+    function renderAll() {
+      if (!state.role) return;
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+
+      const pill = document.getElementById('rolePill');
+      const adminFilterWrap = document.getElementById('adminClassFilterWrap');
+      const navManage = document.getElementById('navManage');
+
+      if (state.role === 'admin') {
+        pill.textContent = 'إدارة المدرسة (صلاحية كاملة)';
+        adminFilterWrap.classList.remove('hidden');
+        adminFilterWrap.classList.add('flex');
+        navManage.classList.remove('hidden');
+      } else {
+        pill.textContent = `معلم الصف ${state.teacherClass}${state.teacherName ? ' — ' + state.teacherName : ''}`;
+        adminFilterWrap.classList.add('hidden');
+        adminFilterWrap.classList.remove('flex');
+        navManage.classList.add('hidden');
+        state.activeTab = 'attendance';
+      }
+
+      const isManage = state.role === 'admin' && state.activeTab === 'manage';
+      document.getElementById('attendanceSection').classList.toggle('hidden', isManage);
+      document.getElementById('manageSection').classList.toggle('hidden', !isManage);
+
+      renderAttendanceTable();
+      if (state.role === 'admin') renderManageScreen();
+    }
+
+    // أحداث تسجيل الدخول
+    document.getElementById('tabTeacher').addEventListener('click', () => {
+      document.getElementById('teacherLoginForm').classList.remove('hidden');
+      document.getElementById('adminLoginForm').classList.add('hidden');
+      document.getElementById('tabTeacher').className = 'py-2 rounded-lg text-sm font-bold bg-white text-emerald-900 shadow-sm';
+      document.getElementById('tabAdmin').className = 'py-2 rounded-lg text-sm font-bold text-slate-600';
+    });
+
+    document.getElementById('tabAdmin').addEventListener('click', () => {
+      document.getElementById('adminLoginForm').classList.remove('hidden');
+      document.getElementById('teacherLoginForm').classList.add('hidden');
+      document.getElementById('tabAdmin').className = 'py-2 rounded-lg text-sm font-bold bg-white text-emerald-900 shadow-sm';
+      document.getElementById('tabTeacher').className = 'py-2 rounded-lg text-sm font-bold text-slate-600';
+    });
+
+    document.getElementById('teacherLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.role = 'teacher';
+      state.teacherClass = document.getElementById('teacherClassSelect').value;
+      state.teacherName = document.getElementById('teacherNameInput').value.trim();
+      renderAll();
+    });
+
+    document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pin = document.getElementById('adminPinInput').value.trim();
+      const err = document.getElementById('adminPinError');
+      if (pin !== ADMIN_PIN) {
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      state.role = 'admin';
+      renderAll();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      state.role = null;
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    });
+
+    // أحداث الحضور وتفويض الأحداث
+    const attBody = document.getElementById('attendanceTableBody');
+    attBody.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-status]');
+      if (!btn) return;
+      const row = btn.closest('tr[data-id]');
+      if (!row) return;
+      const id = row.dataset.id;
+      const status = btn.dataset.status;
+
+      if (!state.attendanceByDate[state.date]) state.attendanceByDate[state.date] = {};
+      const prev = state.attendanceByDate[state.date][id] || { note: '' };
+      state.attendanceByDate[state.date][id] = { ...prev, status };
+
+      renderAttendanceTable();
+      saveAttendanceToCloud();
+    });
+
+    attBody.addEventListener('input', (e) => {
+      const input = e.target.closest('input[data-note]');
+      if (!input) return;
+      const id = input.dataset.note;
+      if (!state.attendanceByDate[state.date]) state.attendanceByDate[state.date] = {};
+      const prev = state.attendanceByDate[state.date][id] || { status: 'present' };
+      state.attendanceByDate[state.date][id] = { ...prev, note: input.value };
+      saveAttendanceToCloud();
+    });
+
+    document.getElementById('markAllPresentBtn').addEventListener('click', () => {
+      const list = getVisibleStudents();
+      if (!state.attendanceByDate[state.date]) state.attendanceByDate[state.date] = {};
+      for (const s of list) {
+        const prev = state.attendanceByDate[state.date][s.id] || { note: '' };
+        state.attendanceByDate[state.date][s.id] = { ...prev, status: 'present' };
+      }
+      renderAttendanceTable();
+      saveAttendanceToCloud();
+      showToast('تم تحديد الكل حاضر');
+    });
+
+    // التاريخ والفلاتر
+    const datePicker = document.getElementById('datePicker');
+    datePicker.value = state.date;
+    datePicker.addEventListener('change', () => {
+      state.date = datePicker.value || todayStr;
+      attachAttendanceListener();
+      renderAttendanceTable();
+    });
+
+    document.getElementById('adminClassFilter').addEventListener('change', renderAttendanceTable);
+    document.getElementById('searchInput').addEventListener('input', renderAttendanceTable);
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      subscribeCloud();
+      renderAll();
+      showToast('تم التحديث');
+    });
+
+    // التنقل بين التبويبات
+    document.getElementById('navAttendance').addEventListener('click', () => {
+      state.activeTab = 'attendance';
+      document.getElementById('navAttendance').className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-900 text-white';
+      document.getElementById('navManage').className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-700';
+      renderAll();
+    });
+
+    document.getElementById('navManage').addEventListener('click', () => {
+      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      state.activeTab = 'manage';
+      document.getElementById('navManage').className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-900 text-white';
+      document.getElementById('navAttendance').className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-700';
+      renderAll();
+    });
+
+    // إدارة الطلاب (الإدارة فقط)
+    document.getElementById('addStudentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      const name = document.getElementById('newStudentName').value.trim();
+      const cls = document.getElementById('newStudentClass').value;
+      if (!name) return;
+      state.students.push({ id: `s_${Date.now()}`, name, cls });
+      document.getElementById('newStudentName').value = '';
+      saveRosterToCloud();
+      renderAll();
+      showToast(`تم إضافة الطالب إلى صف ${cls}`);
+    });
+
+    document.getElementById('manageClassFilter').addEventListener('change', renderManageScreen);
+    document.getElementById('manageSearchInput').addEventListener('input', renderManageScreen);
+
+    document.getElementById('cancelEditBtn').addEventListener('click', () => {
+      const modal = document.getElementById('editModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    document.getElementById('editStudentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      const id = document.getElementById('editStudentId').value;
+      const name = document.getElementById('editStudentName').value.trim();
+      const cls = document.getElementById('editStudentClass').value;
+      const student = state.students.find(s => s.id === id);
+      if (student) {
+        student.name = name;
+        student.cls = cls;
+        saveRosterToCloud();
+        renderAll();
+        showToast('تم تحديث بيانات الطالب');
+      }
+      const modal = document.getElementById('editModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    const resetModal = document.getElementById('confirmResetModal');
+    document.getElementById('resetRosterBtn').addEventListener('click', () => {
+      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+
+    document.getElementById('confirmResetNoBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+
+    document.getElementById('confirmResetYesBtn').addEventListener('click', () => {
+      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      state.students = buildInitialStudents();
+      saveRosterToCloud();
+      renderAll();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      showToast('تمت استعادة القائمة الأصلية (211 طالباً)');
+    });
+
+    // تصدير CSV وواتساب
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const list = getVisibleStudents();
+      const recs = state.attendanceByDate[state.date] || {};
+      const rows = [['الرقم', 'اسم الطالب', 'الصف', 'التاريخ', 'الحالة', 'ملاحظة']];
+      list.forEach((s, idx) => {
+        const r = recs[s.id] || { status: 'present', note: '' };
+        rows.push([idx + 1, s.name, s.cls, state.date, r.status, r.note || '']);
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `attendance_${state.date}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('whatsappBtn').addEventListener('click', () => {
+      const list = getVisibleStudents();
+      const recs = state.attendanceByDate[state.date] || {};
+      const absentNames = list.filter(s => (recs[s.id]?.status) === 'absent').map(s => `• ${s.name} (${s.cls})`);
+      const msg = [
+        `تقرير غياب الطلبة — مدرسة الجسرة الابتدائية للبنين`,
+        `التاريخ: ${state.date}`,
+        `عدد الغائبين: ${absentNames.length}`,
+        absentNames.length ? absentNames.join('\n') : 'لا يوجد غياب.'
+      ].join('\n');
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+
+    populateClassSelects();
+    initFirebase();
+  </script>
+</body>
+</html>
