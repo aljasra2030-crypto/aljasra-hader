@@ -731,8 +731,8 @@
         const r = recs[s.id] || { status: 'present', note: '' };
         rows.push([idx + 1, s.name, s.cls, state.date, r.status, r.note || '']);
       });
-      const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('
-');
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -745,7 +745,7 @@
     document.getElementById('whatsappBtn').addEventListener('click', () => {
       const list = getVisibleStudents();
       const recs = state.attendanceByDate[state.date] || {};
-      const absentNames = list.filter(s => (recs[s.id]?.status) === 'absent').map(s => `• ${s.name} (${s.cls})`);
+      const msg = [`تقرير غياب الطلبة — مدرسة الجسرة الابتدائية للبنين`, `التاريخ: ${state.date}`, `عدد الغائبين: ${absentNames.length}`, absentNames.length ? absentNames.join('\n') : 'لا يوجد غياب.'].join('\n');
       const msg = [
         `تقرير غياب الطلبة — مدرسة الجسرة الابتدائية للبنين`,
         `التاريخ: ${state.date}`,
