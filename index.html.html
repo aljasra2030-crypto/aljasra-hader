@@ -1,0 +1,130 @@
+<!-- ... existing code ... -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">رمز المرور (PIN)</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-key absolute right-3.5 top-3.5 text-slate-400 text-sm"></i>
+                            <input type="password" id="adminPinInput" inputmode="numeric" maxlength="6" required placeholder="أدخل رمز المرور"
+                                class="w-full pr-10 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-navy-500 focus:bg-white transition">
+                        </div>
+                        <p id="adminPinError" class="text-xs text-rose-600 font-bold mt-1.5 hidden">
+                            <i class="fa-solid fa-circle-exclamation ml-1"></i> رمز المرور غير صحيح
+                        </p>
+                    </div>
+<!-- ... existing code ... -->
+        // 2. App State
+        const todayStr = new Date().toISOString().split('T')[0];
+        const ADMIN_PIN = '1024';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'aljasra-hader-2026';
+<!-- ... existing code ... -->
+        function renderManageScreen() {
+            if (state.role !== 'admin') return;
+            const clsFilter = document.getElementById('manageClassFilter').value;
+<!-- ... existing code ... -->
+            container.querySelectorAll('.edit-student-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (state.role !== 'admin') {
+                        showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error');
+                        return;
+                    }
+                    const s = state.students.find(x => x.id === btn.dataset.editId);
+                    if (!s) return;
+                    document.getElementById('editStudentId').value = s.id;
+                    document.getElementById('editStudentName').value = s.name;
+                    document.getElementById('editStudentClass').value = s.cls;
+                    const modal = document.getElementById('editModal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                });
+            });
+
+            container.querySelectorAll('.del-student-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (state.role !== 'admin') {
+                        showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error');
+                        return;
+                    }
+                    const id = btn.dataset.delId;
+                    state.students = state.students.filter(s => s.id !== id);
+                    saveRosterToCloud();
+                    renderAll();
+                    showToast('تم حذف الطالب');
+                });
+            });
+        }
+<!-- ... existing code ... -->
+            // Add Student
+            document.getElementById('addStudentForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (state.role !== 'admin') {
+                    showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error');
+                    return;
+                }
+                const name = document.getElementById('newStudentName').value.trim();
+                const cls = document.getElementById('newStudentClass').value;
+                if (!name) return;
+                state.students.push({ id: `s_${Date.now()}`, name, cls });
+                document.getElementById('newStudentName').value = '';
+                saveRosterToCloud();
+                renderAll();
+                showToast(`تم إضافة الطالب إلى صف ${cls}`);
+            });
+
+            // Manage Filter & Search
+            document.getElementById('manageClassFilter').addEventListener('change', renderManageScreen);
+            document.getElementById('manageSearchInput').addEventListener('input', renderManageScreen);
+
+            // Edit Modal
+            document.getElementById('cancelEditBtn').addEventListener('click', () => {
+                document.getElementById('editModal').classList.add('hidden');
+                document.getElementById('editModal').classList.remove('flex');
+            });
+
+            document.getElementById('editStudentForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (state.role !== 'admin') {
+                    showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error');
+                    return;
+                }
+                const id = document.getElementById('editStudentId').value;
+                const name = document.getElementById('editStudentName').value.trim();
+                const cls = document.getElementById('editStudentClass').value;
+                const student = state.students.find(s => s.id === id);
+                if (student) {
+                    student.name = name;
+                    student.cls = cls;
+                    saveRosterToCloud();
+                    renderAll();
+                    showToast('تم تحديث بيانات الطالب');
+                }
+                document.getElementById('editModal').classList.add('hidden');
+                document.getElementById('editModal').classList.remove('flex');
+            });
+
+            // Reset Roster Modal
+            const resetModal = document.getElementById('confirmResetModal');
+            document.getElementById('resetRosterBtn').addEventListener('click', () => {
+                if (state.role !== 'admin') {
+                    showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error');
+                    return;
+                }
+                resetModal.classList.remove('hidden');
+                resetModal.classList.add('flex');
+            });
+            document.getElementById('confirmResetNoBtn').addEventListener('click', () => {
+                resetModal.classList.add('hidden');
+                resetModal.classList.remove('flex');
+            });
+            document.getElementById('confirmResetYesBtn').addEventListener('click', () => {
+                if (state.role !== 'admin') {
+                    showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error');
+                    return;
+                }
+                state.students = buildInitialStudents();
+                saveRosterToCloud();
+                renderAll();
+                resetModal.classList.add('hidden');
+                resetModal.classList.remove('flex');
+                showToast('تمت استعادة القائمة الأصلية (211 طالباً)');
+            });
+        }
+<!-- ... existing code ... -->
