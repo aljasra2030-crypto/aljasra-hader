@@ -128,13 +128,15 @@
         <p class="text-xs text-emerald-700 font-bold">حاضر</p>
         <p id="statPresent" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
       </div>
-      <div class="bg-white rounded-2xl border border-rose-200 p-4">
+      <div id="statAbsentCard" class="bg-white rounded-2xl border border-rose-200 p-4 transition">
         <p class="text-xs text-rose-700 font-bold">غائب</p>
         <p id="statAbsent" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+        <p id="statAbsentHint" class="hidden text-[11px] text-rose-500 mt-1">اضغط لعرض الأسماء والمعلم</p>
       </div>
-      <div class="bg-white rounded-2xl border border-amber-200 p-4">
+      <div id="statLateCard" class="bg-white rounded-2xl border border-amber-200 p-4 transition">
         <p class="text-xs text-amber-700 font-bold">متأخر / مستأذن</p>
         <p id="statLate" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+        <p id="statLateHint" class="hidden text-[11px] text-amber-600 mt-1">اضغط لعرض الأسماء والمعلم</p>
       </div>
     </section>
 
@@ -216,6 +218,42 @@
       </div>
     </section>
   </main>
+
+  <!-- نافذة تفاصيل الغائبين والمتأخرين (للإدارة) -->
+  <div id="exceptionsModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="exceptionsModalTitle" class="font-extrabold text-slate-900 text-base"></h3>
+          <p id="exceptionsModalMeta" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="copyExceptionsBtn" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200">
+            نسخ القائمة
+          </button>
+          <button type="button" id="closeExceptionsModalBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+            إغلاق
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-y-auto p-4">
+        <table class="w-full text-right text-sm">
+          <thead class="bg-slate-50 text-slate-600 text-xs">
+            <tr>
+              <th class="py-2.5 px-3">#</th>
+              <th class="py-2.5 px-3">اسم الطالب</th>
+              <th class="py-2.5 px-3">الفرقة</th>
+              <th class="py-2.5 px-3">الحالة</th>
+              <th class="py-2.5 px-3">معلم الصف المسجّل</th>
+              <th class="py-2.5 px-3">ملاحظة</th>
+            </tr>
+          </thead>
+          <tbody id="exceptionsModalBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
   <!-- نافذة تعديل طالب -->
   <div id="editModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 items-center justify-center p-4">
@@ -534,13 +572,20 @@
       unsubAtt: null
     };
 
+    function getCurrentRecorderName() {
+      if (state.role === 'admin') return 'إدارة المدرسة';
+      const clsLabel = `معلم ${state.teacherClass}`;
+      return state.teacherName ? `${state.teacherName} (${clsLabel})` : clsLabel;
+    }
+
     function getDayRecordByStudent(dateStr, student) {
       const dayRecs = state.attendanceByDate?.[dateStr] || {};
       const compositeKey = getStudentRecordKey(student);
       const rec = dayRecs[compositeKey] || dayRecs[student.id];
       return {
         status: rec?.status || 'present',
-        note: rec?.note || ''
+        note: rec?.note || '',
+        recordedBy: rec?.recordedBy || '—'
       };
     }
 
@@ -784,8 +829,9 @@
       const pill = document.getElementById('rolePill');
       const adminFilterWrap = document.getElementById('adminClassFilterWrap');
       const navManage = document.getElementById('navManage');
+      const isAdmin = state.role === 'admin';
 
-      if (state.role === 'admin') {
+      if (isAdmin) {
         pill.textContent = 'إدارة المدرسة (صلاحية كاملة)';
         adminFilterWrap.classList.remove('hidden');
         adminFilterWrap.classList.add('flex');
@@ -798,13 +844,103 @@
         state.activeTab = 'attendance';
       }
 
-      const isManage = state.role === 'admin' && state.activeTab === 'manage';
+      ['statAbsentCard', 'statLateCard'].forEach(id => {
+        const card = document.getElementById(id);
+        card.classList.toggle('cursor-pointer', isAdmin);
+        card.classList.toggle('hover:ring-2', isAdmin);
+        card.classList.toggle('hover:ring-rose-200', isAdmin && id === 'statAbsentCard');
+        card.classList.toggle('hover:ring-amber-200', isAdmin && id === 'statLateCard');
+      });
+      document.getElementById('statAbsentHint').classList.toggle('hidden', !isAdmin);
+      document.getElementById('statLateHint').classList.toggle('hidden', !isAdmin);
+
+      const isManage = isAdmin && state.activeTab === 'manage';
       document.getElementById('attendanceSection').classList.toggle('hidden', isManage);
       document.getElementById('manageSection').classList.toggle('hidden', !isManage);
 
       renderAttendanceTable();
-      if (state.role === 'admin') renderManageScreen();
+      if (isAdmin) renderManageScreen();
     }
+
+    let lastExceptionsText = '';
+
+    function openExceptionsModal(mode) {
+      if (state.role !== 'admin') return;
+      const list = getVisibleStudents();
+      const rows = [];
+
+      for (const s of list) {
+        const rec = getDayRecordByStudent(state.date, s);
+        const match = mode === 'absent'
+          ? rec.status === 'absent'
+          : (rec.status === 'late' || rec.status === 'excused');
+        if (match) {
+          rows.push({
+            name: s.name,
+            cls: s.cls,
+            statusLabel: STATUS_LABELS[rec.status] || rec.status,
+            recordedBy: rec.recordedBy || '—',
+            note: rec.note || '—'
+          });
+        }
+      }
+
+      const title = mode === 'absent'
+        ? `قائمة الطلاب الغائبين (${rows.length})`
+        : `قائمة الطلاب المتأخرين / المستأذنين (${rows.length})`;
+      document.getElementById('exceptionsModalTitle').textContent = title;
+      document.getElementById('exceptionsModalMeta').textContent = `التاريخ: ${state.date}`;
+
+      const tbody = document.getElementById('exceptionsModalBody');
+      tbody.innerHTML = rows.length
+        ? rows.map((r, i) => `
+            <tr>
+              <td class="py-2.5 px-3 text-xs text-slate-500">${i + 1}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900">${r.name}</td>
+              <td class="py-2.5 px-3 text-xs font-bold text-emerald-800">${r.cls}</td>
+              <td class="py-2.5 px-3 text-xs font-bold">${r.statusLabel}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-700">${r.recordedBy}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-500">${r.note}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="6" class="py-6 text-center text-xs text-slate-500">لا توجد حالات مسجلة في هذا التصنيف.</td></tr>`;
+
+      lastExceptionsText = [
+        title,
+        `التاريخ: ${state.date}`,
+        ...rows.map((r, i) => `${i + 1}. ${r.name} — ${r.cls} — ${r.statusLabel} — المسجّل: ${r.recordedBy}${r.note !== '—' ? ` (${r.note})` : ''}`)
+      ].join('\n');
+
+      const modal = document.getElementById('exceptionsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('statAbsentCard').addEventListener('click', () => openExceptionsModal('absent'));
+    document.getElementById('statLateCard').addEventListener('click', () => openExceptionsModal('late'));
+
+    document.getElementById('closeExceptionsModalBtn').addEventListener('click', () => {
+      const modal = document.getElementById('exceptionsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    document.getElementById('exceptionsModal').addEventListener('click', (e) => {
+      if (e.target.id === 'exceptionsModal') {
+        e.currentTarget.classList.add('hidden');
+        e.currentTarget.classList.remove('flex');
+      }
+    });
+
+    document.getElementById('copyExceptionsBtn').addEventListener('click', async () => {
+      if (!lastExceptionsText) return;
+      try {
+        await navigator.clipboard.writeText(lastExceptionsText);
+        showToast('تم نسخ القائمة');
+      } catch (_) {
+        showToast('تعذر النسخ التلقائي', 'error');
+      }
+    });
 
     document.getElementById('tabTeacher').addEventListener('click', () => {
       document.getElementById('teacherLoginForm').classList.remove('hidden');
@@ -866,7 +1002,12 @@
         delete state.attendanceByDate[state.date][key];
         delete state.attendanceByDate[state.date][student.id];
       } else {
-        state.attendanceByDate[state.date][key] = { note: prev.note, status };
+        state.attendanceByDate[state.date][key] = {
+          note: prev.note,
+          status,
+          recordedBy: getCurrentRecorderName(),
+          recordedAt: new Date().toISOString()
+        };
       }
 
       renderAttendanceTable();
@@ -882,7 +1023,12 @@
 
       if (!state.attendanceByDate[state.date]) state.attendanceByDate[state.date] = {};
       const prev = getDayRecordByStudent(state.date, student);
-      state.attendanceByDate[state.date][key] = { status: prev.status, note: input.value };
+      state.attendanceByDate[state.date][key] = {
+        status: prev.status,
+        note: input.value,
+        recordedBy: getCurrentRecorderName(),
+        recordedAt: new Date().toISOString()
+      };
       saveAttendanceToCloud();
     });
 
@@ -896,7 +1042,12 @@
           delete state.attendanceByDate[state.date][key];
           delete state.attendanceByDate[state.date][s.id];
         } else {
-          state.attendanceByDate[state.date][key] = { status: 'present', note: prev.note };
+          state.attendanceByDate[state.date][key] = {
+            status: 'present',
+            note: prev.note,
+            recordedBy: getCurrentRecorderName(),
+            recordedAt: new Date().toISOString()
+          };
         }
       }
       renderAttendanceTable();
@@ -1001,10 +1152,10 @@
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       const list = getVisibleStudents();
-      const rows = [['الرقم', 'اسم الطالب', 'الفرقة', 'التاريخ', 'الحالة', 'ملاحظة']];
+      const rows = [['الرقم', 'اسم الطالب', 'الفرقة', 'التاريخ', 'الحالة', 'المسجّل', 'ملاحظة']];
       list.forEach((s, idx) => {
         const r = getDayRecordByStudent(state.date, s);
-        rows.push([idx + 1, s.name, s.cls, state.date, STATUS_LABELS[r.status] || 'حاضر', r.note]);
+        rows.push([idx + 1, s.name, s.cls, state.date, STATUS_LABELS[r.status] || 'حاضر', r.recordedBy, r.note]);
       });
       const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1022,9 +1173,10 @@
       const lateNames = [];
       for (const s of list) {
         const r = getDayRecordByStudent(state.date, s);
-        if (r.status === 'absent') absentNames.push(`${s.name} (${s.cls})`);
-        else if (r.status === 'late' || r.status === 'excused') {
-          lateNames.push(`${s.name} (${s.cls}) — ${STATUS_LABELS[r.status]}`);
+        if (r.status === 'absent') {
+          absentNames.push(`${s.name} (${s.cls}) — سجلها: ${r.recordedBy}`);
+        } else if (r.status === 'late' || r.status === 'excused') {
+          lateNames.push(`${s.name} (${s.cls}) — ${STATUS_LABELS[r.status]} — سجلها: ${r.recordedBy}`);
         }
       }
       const lines = [
