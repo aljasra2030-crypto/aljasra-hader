@@ -260,11 +260,223 @@
 
     const ADMIN_PIN = '1024';
     const CLASSES = ["1ب1", "2ب1", "3ب1", "4ب1", "4ب2", "5ب1", "5ب2", "6ب1", "6ب2"];
-    const RAW_INITIAL_STUDENTS = [{"id": "stu_1", "name": "ابراهيم مشعل ابراهيم الحسن", "cls": "1ب1"}, {"id": "stu_2", "name": "آدم احمد علي سرور", "cls": "1ب1"}, {"id": "stu_3", "name": "آدم احمد فتاح مبارك", "cls": "1ب1"}, {"id": "stu_4", "name": "السيد علي حسن عطيه محمد", "cls": "1ب1"}, {"id": "stu_5", "name": "جاسم محمد جعفر علي", "cls": "1ب1"}, {"id": "stu_6", "name": "حسن جاسم محمد حمد", "cls": "1ب1"}, {"id": "stu_7", "name": "حسن محمود خليل المقهوي", "cls": "1ب1"}, {"id": "stu_8", "name": "حسين ابراهيم خليل حسن", "cls": "1ب1"}, {"id": "stu_9", "name": "حسين علي عادل الصفار", "cls": "1ب1"}, {"id": "stu_10", "name": "خالد محمد علي محمد", "cls": "1ب1"}, {"id": "stu_11", "name": "سلطان ابراهيم حمود الخالدي", "cls": "1ب1"}, {"id": "stu_12", "name": "علي محمد خليل منصور", "cls": "1ب1"}, {"id": "stu_13", "name": "عيسى ناصر حمدي احمد", "cls": "1ب1"}, {"id": "stu_14", "name": "فهد خالد محمد صبح", "cls": "1ب1"}, {"id": "stu_15", "name": "فيصل هشام قاسم الجلهم", "cls": "1ب1"}, {"id": "stu_16", "name": "كرار يوسف هلال عبدعلي", "cls": "1ب1"}, {"id": "stu_17", "name": "محمد باسم عبده المظرحي", "cls": "1ب1"}, {"id": "stu_18", "name": "محمد حسين علي الهدار", "cls": "1ب1"}, {"id": "stu_19", "name": "محمد علي عبدالله احمد", "cls": "1ب1"}, {"id": "stu_20", "name": "محمد علي محمد الهدار", "cls": "1ب1"}, {"id": "stu_21", "name": "مصطفى محمد علي الهدار", "cls": "1ب1"}, {"id": "stu_22", "name": "هادي علي عباس علي", "cls": "1ب1"}, {"id": "stu_23", "name": "ياسين حسن سعيد علي", "cls": "1ب1"}, {"id": "stu_24", "name": "يوسف محمود ابراهيم عبدالله", "cls": "1ب1"}, {"id": "stu_25", "name": "يوسف محمود عبدالله آل نوح", "cls": "1ب1"}, {"id": "stu_1", "name": "السيد حسن احمد خليل الوداعي", "cls": "2ب1"}, {"id": "stu_2", "name": "جابر محمد جبار عبدالصمد", "cls": "2ب1"}, {"id": "stu_3", "name": "جواد عبدالله حسن علي", "cls": "2ب1"}, {"id": "stu_4", "name": "حسن ابراهيم حسن حريم", "cls": "2ب1"}, {"id": "stu_5", "name": "حسين علي احمد الهدار", "cls": "2ب1"}, {"id": "stu_6", "name": "حسين علي عبدالله احمد", "cls": "2ب1"}, {"id": "stu_7", "name": "حسين محمد حسين محمد", "cls": "2ب1"}, {"id": "stu_8", "name": "خالد سلطان نافل الشرعه", "cls": "2ب1"}, {"id": "stu_9", "name": "خالد محمد خير تركي العنبر", "cls": "2ب1"}, {"id": "stu_10", "name": "سعيد محمد انيس شرف", "cls": "2ب1"}, {"id": "stu_11", "name": "صادق جعفر احمد عبدالله", "cls": "2ب1"}, {"id": "stu_12", "name": "طه عباس علي علي", "cls": "2ب1"}, {"id": "stu_13", "name": "عباس علي كاظم احمد", "cls": "2ب1"}, {"id": "stu_14", "name": "عبدالله يوسف علي جواد", "cls": "2ب1"}, {"id": "stu_15", "name": "علي اسماعيل حمدي احمد", "cls": "2ب1"}, {"id": "stu_16", "name": "علي جاسم علي الهدار", "cls": "2ب1"}, {"id": "stu_17", "name": "علي حسن علي جاسم", "cls": "2ب1"}, {"id": "stu_18", "name": "علي رضا حسن علي", "cls": "2ب1"}, {"id": "stu_19", "name": "علي محمد حبيب عبدعلي", "cls": "2ب1"}, {"id": "stu_20", "name": "محمد عبدالله عبدعلي عبدالحسين", "cls": "2ب1"}, {"id": "stu_21", "name": "محمد يوسف علي جواد", "cls": "2ب1"}, {"id": "stu_22", "name": "مهدي حسن علي الهدار", "cls": "2ب1"}, {"id": "stu_23", "name": "موسى جعفر عبدالله سلمان", "cls": "2ب1"}, {"id": "stu_24", "name": "نوح مزعل فريد ماجد", "cls": "2ب1"}, {"id": "stu_25", "name": "هيثم بدر عايد الشمري", "cls": "2ب1"}, {"id": "stu_1", "name": "إبراهيم عبدالعزيز سعيد العميري الخالدي", "cls": "3ب1"}, {"id": "stu_2", "name": "أحمد جعفر علي سلمان", "cls": "3ب1"}, {"id": "stu_3", "name": "السيد آدم علي عطيه محمد", "cls": "3ب1"}, {"id": "stu_4", "name": "السيد علي مصطفى عباس مرزوق", "cls": "3ب1"}, {"id": "stu_5", "name": "السيد كرار محمود مجيد علي", "cls": "3ب1"}, {"id": "stu_6", "name": "إيليا علي عبدالرضا فيوضات", "cls": "3ب1"}, {"id": "stu_7", "name": "جون علي حسن ابراهيم", "cls": "3ب1"}, {"id": "stu_8", "name": "حسن ابراهيم يوسف الهدار", "cls": "3ب1"}, {"id": "stu_9", "name": "حسن السيد هاني مهدي حسين", "cls": "3ب1"}, {"id": "stu_10", "name": "حسن حسين عبدالكريم علي", "cls": "3ب1"}, {"id": "stu_11", "name": "حسن عبدالجليل كاظم ابراهيم", "cls": "3ب1"}, {"id": "stu_12", "name": "حسن علي عيسى احمد", "cls": "3ب1"}, {"id": "stu_13", "name": "حسن محمد حسن عبدالله", "cls": "3ب1"}, {"id": "stu_14", "name": "حسين رضا محمد يحيى", "cls": "3ب1"}, {"id": "stu_15", "name": "حسين علي حبيب علي", "cls": "3ب1"}, {"id": "stu_16", "name": "حسين علي عيسى احمد", "cls": "3ب1"}, {"id": "stu_17", "name": "حمد حسين عبدعلي الصيرفي", "cls": "3ب1"}, {"id": "stu_18", "name": "راشد حمد راشد العميري", "cls": "3ب1"}, {"id": "stu_19", "name": "رضا جاسم حسن الهدار", "cls": "3ب1"}, {"id": "stu_20", "name": "سلمان محمد فاضل رجب", "cls": "3ب1"}, {"id": "stu_21", "name": "عباس عادل عبدالله الهدار", "cls": "3ب1"}, {"id": "stu_22", "name": "عبدالله عيسى سلمان الدوسري", "cls": "3ب1"}, {"id": "stu_23", "name": "عبدالله محمود عبدالله يوسف", "cls": "3ب1"}, {"id": "stu_24", "name": "عبدالوهاب نشوان جار الله الكهالي", "cls": "3ب1"}, {"id": "stu_25", "name": "علي حسن سعيد مهدي", "cls": "3ب1"}, {"id": "stu_26", "name": "علي محسن علي علي", "cls": "3ب1"}, {"id": "stu_27", "name": "علي محمد عبدالله المويشي", "cls": "3ب1"}, {"id": "stu_28", "name": "مبارك محمد يوسف مسلم", "cls": "3ب1"}, {"id": "stu_29", "name": "محمد ابراهيم احمد عريعر", "cls": "3ب1"}, {"id": "stu_30", "name": "محمد حسين علي محمد", "cls": "3ب1"}, {"id": "stu_31", "name": "محمد حمد محمد الحمد", "cls": "3ب1"}, {"id": "stu_32", "name": "نواف فهد محمد العميري", "cls": "3ب1"}, {"id": "stu_33", "name": "هادي عيسى يوسف درويش", "cls": "3ب1"}, {"id": "stu_34", "name": "يوسف حسين عبدالشهيد الهدار", "cls": "3ب1"}, {"id": "stu_35", "name": "يوسف صلاح مهدي عبدالله", "cls": "3ب1"}, {"id": "stu_36", "name": "يوسف علي احمد عبدالعال", "cls": "3ب1"}, {"id": "stu_1", "name": "إبراهيم محمد يعقوب جواد", "cls": "4ب1"}, {"id": "stu_2", "name": "أحمد عبدالله احمد الهدار", "cls": "4ب1"}, {"id": "stu_3", "name": "احمد علي محمد الهدار", "cls": "4ب1"}, {"id": "stu_4", "name": "الياس علي عبدالرضا فيوضات", "cls": "4ب1"}, {"id": "stu_5", "name": "حسن رضا حسن علي", "cls": "4ب1"}, {"id": "stu_6", "name": "حسن محمد حسن علي", "cls": "4ب1"}, {"id": "stu_7", "name": "حسين عبدالله خليل احمد", "cls": "4ب1"}, {"id": "stu_8", "name": "حسين كميل حبيب سلمان", "cls": "4ب1"}, {"id": "stu_9", "name": "حيدر محمد علي سلمان", "cls": "4ب1"}, {"id": "stu_10", "name": "راشد حميد علي الهدار", "cls": "4ب1"}, {"id": "stu_11", "name": "سعيد عبدالرحمن سعيد الخالدي", "cls": "4ب1"}, {"id": "stu_12", "name": "سعيد محمد سعيد سلمان", "cls": "4ب1"}, {"id": "stu_13", "name": "صادق جاسم كاظم احمد", "cls": "4ب1"}, {"id": "stu_14", "name": "عباس ابراهيم حسن عبدالله", "cls": "4ب1"}, {"id": "stu_15", "name": "عباس عقيل محمد العرادي", "cls": "4ب1"}, {"id": "stu_16", "name": "عبدالله سلمان عبدالله عبدالله", "cls": "4ب1"}, {"id": "stu_17", "name": "عبدالله فاضل عباس شريف", "cls": "4ب1"}, {"id": "stu_18", "name": "علي احمد جاسم علي", "cls": "4ب1"}, {"id": "stu_19", "name": "علي احمد مكي علي", "cls": "4ب1"}, {"id": "stu_20", "name": "علي عبدالقادر علي خلف", "cls": "4ب1"}, {"id": "stu_21", "name": "علي محمد خليل ابراهيم", "cls": "4ب1"}, {"id": "stu_22", "name": "محمد احمد عبدالوهاب الهدار", "cls": "4ب1"}, {"id": "stu_23", "name": "محمد حمزه محمد عبدالعال", "cls": "4ب1"}, {"id": "stu_24", "name": "منصور علي منصور الهدار", "cls": "4ب1"}, {"id": "stu_25", "name": "هيثم خالد ذاعر المحمدي", "cls": "4ب1"}, {"id": "stu_1", "name": "أحمد جعفر عبدالله عبدالله", "cls": "4ب2"}, {"id": "stu_2", "name": "أحمد علي ابراهيم الشيخ", "cls": "4ب2"}, {"id": "stu_3", "name": "آدم محمد حسن حسن", "cls": "4ب2"}, {"id": "stu_4", "name": "آدم محمود عبدالله الجزيري", "cls": "4ب2"}, {"id": "stu_5", "name": "السيد نبيل عيسى نبيل الوداعي", "cls": "4ب2"}, {"id": "stu_6", "name": "أمير حسين احمد شهابي", "cls": "4ب2"}, {"id": "stu_7", "name": "حسن سمير حسن ابراهيم", "cls": "4ب2"}, {"id": "stu_8", "name": "حسين عبدالله جميل سباع", "cls": "4ب2"}, {"id": "stu_9", "name": "حيدر علي عبدالله جواد", "cls": "4ب2"}, {"id": "stu_10", "name": "خالد هيثم عبده المظرحي", "cls": "4ب2"}, {"id": "stu_11", "name": "راشد عبدالرحمن الرفاعي", "cls": "4ب2"}, {"id": "stu_12", "name": "صادق جعفر عبدالله الهدار", "cls": "4ب2"}, {"id": "stu_13", "name": "عبدالله خالد محمد صبح", "cls": "4ب2"}, {"id": "stu_14", "name": "علي احمد علي عيسى", "cls": "4ب2"}, {"id": "stu_15", "name": "علي حسين علي محمد", "cls": "4ب2"}, {"id": "stu_16", "name": "علي محمد جواد عيسى", "cls": "4ب2"}, {"id": "stu_17", "name": "قاسم حسن عبدالله عبدالله", "cls": "4ب2"}, {"id": "stu_18", "name": "محسن علي حسن محمد", "cls": "4ب2"}, {"id": "stu_19", "name": "محمد فهد محمد محمد", "cls": "4ب2"}, {"id": "stu_20", "name": "محمد ناصر محمد عبدالرحمن", "cls": "4ب2"}, {"id": "stu_21", "name": "مكي احمد حسن علي", "cls": "4ب2"}, {"id": "stu_22", "name": "ناجي جعفر ناجي احمد", "cls": "4ب2"}, {"id": "stu_1", "name": "أحمد حسين علي الهدار", "cls": "5ب1"}, {"id": "stu_2", "name": "أدم عطيه عبدالله الهدار", "cls": "5ب1"}, {"id": "stu_3", "name": "جواد محمود محمد علي البحراني", "cls": "5ب1"}, {"id": "stu_4", "name": "حسن محمود عبدالكريم نعمه", "cls": "5ب1"}, {"id": "stu_5", "name": "حسين حسن علي الهدار", "cls": "5ب1"}, {"id": "stu_6", "name": "حسين عبدالله احمد عبدالله", "cls": "5ب1"}, {"id": "stu_7", "name": "حمد عبدالله هلال البريكي", "cls": "5ب1"}, {"id": "stu_8", "name": "زيد علي مرزوق الهدار", "cls": "5ب1"}, {"id": "stu_9", "name": "عبدالرحمن خليفه تركي العنبر", "cls": "5ب1"}, {"id": "stu_10", "name": "عبدالله حسين عبدالله محمد", "cls": "5ب1"}, {"id": "stu_11", "name": "علي جاسم علي الهملي", "cls": "5ب1"}, {"id": "stu_12", "name": "علي عادل عبدالله الهدار", "cls": "5ب1"}, {"id": "stu_13", "name": "علي محمد علي محمد", "cls": "5ب1"}, {"id": "stu_14", "name": "فيصل سلطان نافل الشرعه", "cls": "5ب1"}, {"id": "stu_15", "name": "محمد ابراهيم سلمان سليمان", "cls": "5ب1"}, {"id": "stu_16", "name": "محمد جميل جاسم ابراهيم", "cls": "5ب1"}, {"id": "stu_17", "name": "محمد ساري محمد المزايده", "cls": "5ب1"}, {"id": "stu_18", "name": "محمد ياسر عبدعلي عبدالله", "cls": "5ب1"}, {"id": "stu_19", "name": "ناصر علي ناصر العطاوي", "cls": "5ب1"}, {"id": "stu_1", "name": "السيد علي حيدر شبر علي", "cls": "5ب2"}, {"id": "stu_2", "name": "السيد هادي علي عدنان علي", "cls": "5ب2"}, {"id": "stu_3", "name": "حسن عبدالله خليل احمد", "cls": "5ب2"}, {"id": "stu_4", "name": "حسين عبدالستار عبدالمهدي شهاب", "cls": "5ب2"}, {"id": "stu_5", "name": "حسين محمد عبدالكريم احمد", "cls": "5ب2"}, {"id": "stu_6", "name": "حسين محمد محفوظ الهدار", "cls": "5ب2"}, {"id": "stu_7", "name": "خليفة مشرف خليفه سعود", "cls": "5ب2"}, {"id": "stu_8", "name": "خليل ابراهيم خليل حسن", "cls": "5ب2"}, {"id": "stu_9", "name": "سلمان احمد سلمان الهدار", "cls": "5ب2"}, {"id": "stu_10", "name": "عبدالعزيز سعد عيد العميري", "cls": "5ب2"}, {"id": "stu_11", "name": "عبدالله علي اسماعيل متروك", "cls": "5ب2"}, {"id": "stu_12", "name": "علي حسين عبدعلي الصيرفي", "cls": "5ب2"}, {"id": "stu_13", "name": "علي خالد صلاح مسعود", "cls": "5ب2"}, {"id": "stu_14", "name": "قتيبه غازي محمد الياسي", "cls": "5ب2"}, {"id": "stu_15", "name": "قصي عبدالرحمن رمضان الرفاعي", "cls": "5ب2"}, {"id": "stu_16", "name": "كاظم حسين جاسم صوله", "cls": "5ب2"}, {"id": "stu_17", "name": "كرار عبدالجليل كاظم احمد", "cls": "5ب2"}, {"id": "stu_18", "name": "محمد احمد محمد حريم", "cls": "5ب2"}, {"id": "stu_19", "name": "محمد احمد يعقوب علي", "cls": "5ب2"}, {"id": "stu_20", "name": "محمد بدر عايد الشمري", "cls": "5ب2"}, {"id": "stu_21", "name": "محمد جاسم علي الهدار", "cls": "5ب2"}, {"id": "stu_22", "name": "محمد علي مهدي عبدالله", "cls": "5ب2"}, {"id": "stu_1", "name": "إبراهيم محمد خليل احمد", "cls": "6ب1"}, {"id": "stu_2", "name": "أحمد ابراهيم احمد عريعر", "cls": "6ب1"}, {"id": "stu_3", "name": "احمد عبدالشهيد احمد عبدالعال", "cls": "6ب1"}, {"id": "stu_4", "name": "السيد حسن محمد عطيه محمد", "cls": "6ب1"}, {"id": "stu_5", "name": "جهاد محمد حبيب سلمان", "cls": "6ب1"}, {"id": "stu_6", "name": "حسين ابراهيم حسين الهدار", "cls": "6ب1"}, {"id": "stu_7", "name": "حسين جاسم حسن الهدار", "cls": "6ب1"}, {"id": "stu_8", "name": "حسين شهاب احمد الهدار", "cls": "6ب1"}, {"id": "stu_9", "name": "حسين علي حسن محمد", "cls": "6ب1"}, {"id": "stu_10", "name": "حيدر علي حبيب ابراهيم", "cls": "6ب1"}, {"id": "stu_11", "name": "رضا ياسر جمعه ابراهيم", "cls": "6ب1"}, {"id": "stu_12", "name": "طارق عبدالجليل احمد الصيادي", "cls": "6ب1"}, {"id": "stu_13", "name": "علي ابراهيم احمد سليمان", "cls": "6ب1"}, {"id": "stu_14", "name": "علي رضا حسين علي الهدار", "cls": "6ب1"}, {"id": "stu_15", "name": "علي محمد عبدالله جواد", "cls": "6ب1"}, {"id": "stu_16", "name": "محمد جاسم عبدالله حسن", "cls": "6ب1"}, {"id": "stu_17", "name": "محمد مبارك محمد محمد", "cls": "6ب1"}, {"id": "stu_18", "name": "محمود علي ناجي احمد", "cls": "6ب1"}, {"id": "stu_19", "name": "وليد خالد محمد صبح", "cls": "6ب1"}, {"id": "stu_1", "name": "آدم احمد محمد الهطوري", "cls": "6ب2"}, {"id": "stu_2", "name": "السيد هادي جعفر علوي احمد", "cls": "6ب2"}, {"id": "stu_3", "name": "جاسم محمد يعقوب جواد", "cls": "6ب2"}, {"id": "stu_4", "name": "حسن ابراهيم حسن حسن", "cls": "6ب2"}, {"id": "stu_5", "name": "خليل مشعل ابراهيم الحسن", "cls": "6ب2"}, {"id": "stu_6", "name": "سجاد جابر حميد العلوي", "cls": "6ب2"}, {"id": "stu_7", "name": "سعد ابراهيم محمد القلاف", "cls": "6ب2"}, {"id": "stu_8", "name": "سعيد عبدالعزيز سعيد الخالدي", "cls": "6ب2"}, {"id": "stu_9", "name": "عبدالعزيز حسين عبدالكريم علي", "cls": "6ب2"}, {"id": "stu_10", "name": "عبدالعزيز ناصر حمدي احمد", "cls": "6ب2"}, {"id": "stu_11", "name": "علي حسن محمد علي", "cls": "6ب2"}, {"id": "stu_12", "name": "علي رضا ابراهيم حسن جواد", "cls": "6ب2"}, {"id": "stu_13", "name": "ليث بن محمد بن حيدر النخلي", "cls": "6ب2"}, {"id": "stu_14", "name": "مجتبى ميرزا كاظم احمد", "cls": "6ب2"}, {"id": "stu_15", "name": "محمد علي احمد عبدالعال", "cls": "6ب2"}, {"id": "stu_16", "name": "مهدي محمد حبيب جواد", "cls": "6ب2"}, {"id": "stu_17", "name": "هود حسين عبدالشهيد الهدار", "cls": "6ب2"}, {"id": "stu_18", "name": "وليد ابراهيم شاكر علي", "cls": "6ب2"}];
+    const RAW_INITIAL_STUDENTS = [
+      {"id": "stu_1", "name": "ابراهيم مشعل ابراهيم الحسن", "cls": "1ب1"},
+      {"id": "stu_2", "name": "آدم احمد علي سرور", "cls": "1ب1"},
+      {"id": "stu_3", "name": "آدم احمد فتاح مبارك", "cls": "1ب1"},
+      {"id": "stu_4", "name": "السيد علي حسن عطيه محمد", "cls": "1ب1"},
+      {"id": "stu_5", "name": "جاسم محمد جعفر علي", "cls": "1ب1"},
+      {"id": "stu_6", "name": "حسن جاسم محمد حمد", "cls": "1ب1"},
+      {"id": "stu_7", "name": "حسن محمود خليل المقهوي", "cls": "1ب1"},
+      {"id": "stu_8", "name": "حسين ابراهيم خليل حسن", "cls": "1ب1"},
+      {"id": "stu_9", "name": "حسين علي عادل الصفار", "cls": "1ب1"},
+      {"id": "stu_10", "name": "خالد محمد علي محمد", "cls": "1ب1"},
+      {"id": "stu_11", "name": "سلطان ابراهيم حمود الخالدي", "cls": "1ب1"},
+      {"id": "stu_12", "name": "علي محمد خليل منصور", "cls": "1ب1"},
+      {"id": "stu_13", "name": "عيسى ناصر حمدي احمد", "cls": "1ب1"},
+      {"id": "stu_14", "name": "فهد خالد محمد صبح", "cls": "1ب1"},
+      {"id": "stu_15", "name": "فيصل هشام قاسم الجلهم", "cls": "1ب1"},
+      {"id": "stu_16", "name": "كرار يوسف هلال عبدعلي", "cls": "1ب1"},
+      {"id": "stu_17", "name": "محمد باسم عبده المظرحي", "cls": "1ب1"},
+      {"id": "stu_18", "name": "محمد حسين علي الهدار", "cls": "1ب1"},
+      {"id": "stu_19", "name": "محمد علي عبدالله احمد", "cls": "1ب1"},
+      {"id": "stu_20", "name": "محمد علي محمد الهدار", "cls": "1ب1"},
+      {"id": "stu_21", "name": "مصطفى محمد علي الهدار", "cls": "1ب1"},
+      {"id": "stu_22", "name": "هادي علي عباس علي", "cls": "1ب1"},
+      {"id": "stu_23", "name": "ياسين حسن سعيد علي", "cls": "1ب1"},
+      {"id": "stu_24", "name": "يوسف محمود ابراهيم عبدالله", "cls": "1ب1"},
+      {"id": "stu_25", "name": "يوسف محمود عبدالله آل نوح", "cls": "1ب1"},
+      {"id": "stu_1", "name": "السيد حسن احمد خليل الوداعي", "cls": "2ب1"},
+      {"id": "stu_2", "name": "جابر محمد جبار عبدالصمد", "cls": "2ب1"},
+      {"id": "stu_3", "name": "جواد عبدالله حسن علي", "cls": "2ب1"},
+      {"id": "stu_4", "name": "حسن ابراهيم حسن حريم", "cls": "2ب1"},
+      {"id": "stu_5", "name": "حسين علي احمد الهدار", "cls": "2ب1"},
+      {"id": "stu_6", "name": "حسين علي عبدالله احمد", "cls": "2ب1"},
+      {"id": "stu_7", "name": "حسين محمد حسين محمد", "cls": "2ب1"},
+      {"id": "stu_8", "name": "خالد سلطان نافل الشرعه", "cls": "2ب1"},
+      {"id": "stu_9", "name": "خالد محمد خير تركي العنبر", "cls": "2ب1"},
+      {"id": "stu_10", "name": "سعيد محمد انيس شرف", "cls": "2ب1"},
+      {"id": "stu_11", "name": "صادق جعفر احمد عبدالله", "cls": "2ب1"},
+      {"id": "stu_12", "name": "طه عباس علي علي", "cls": "2ب1"},
+      {"id": "stu_13", "name": "عباس علي كاظم احمد", "cls": "2ب1"},
+      {"id": "stu_14", "name": "عبدالله يوسف علي جواد", "cls": "2ب1"},
+      {"id": "stu_15", "name": "علي اسماعيل حمدي احمد", "cls": "2ب1"},
+      {"id": "stu_16", "name": "علي جاسم علي الهدار", "cls": "2ب1"},
+      {"id": "stu_17", "name": "علي حسن علي جاسم", "cls": "2ب1"},
+      {"id": "stu_18", "name": "علي رضا حسن علي", "cls": "2ب1"},
+      {"id": "stu_19", "name": "علي محمد حبيب عبدعلي", "cls": "2ب1"},
+      {"id": "stu_20", "name": "محمد عبدالله عبدعلي عبدالحسين", "cls": "2ب1"},
+      {"id": "stu_21", "name": "محمد يوسف علي جواد", "cls": "2ب1"},
+      {"id": "stu_22", "name": "مهدي حسن علي الهدار", "cls": "2ب1"},
+      {"id": "stu_23", "name": "موسى جعفر عبدالله سلمان", "cls": "2ب1"},
+      {"id": "stu_24", "name": "نوح مزعل فريد ماجد", "cls": "2ب1"},
+      {"id": "stu_25", "name": "هيثم بدر عايد الشمري", "cls": "2ب1"},
+      {"id": "stu_1", "name": "إبراهيم عبدالعزيز سعيد العميري الخالدي", "cls": "3ب1"},
+      {"id": "stu_2", "name": "أحمد جعفر علي سلمان", "cls": "3ب1"},
+      {"id": "stu_3", "name": "السيد آدم علي عطيه محمد", "cls": "3ب1"},
+      {"id": "stu_4", "name": "السيد علي مصطفى عباس مرزوق", "cls": "3ب1"},
+      {"id": "stu_5", "name": "السيد كرار محمود مجيد علي", "cls": "3ب1"},
+      {"id": "stu_6", "name": "إيليا علي عبدالرضا فيوضات", "cls": "3ب1"},
+      {"id": "stu_7", "name": "جون علي حسن ابراهيم", "cls": "3ب1"},
+      {"id": "stu_8", "name": "حسن ابراهيم يوسف الهدار", "cls": "3ب1"},
+      {"id": "stu_9", "name": "حسن السيد هاني مهدي حسين", "cls": "3ب1"},
+      {"id": "stu_10", "name": "حسن حسين عبدالكريم علي", "cls": "3ب1"},
+      {"id": "stu_11", "name": "حسن عبدالجليل كاظم ابراهيم", "cls": "3ب1"},
+      {"id": "stu_12", "name": "حسن علي عيسى احمد", "cls": "3ب1"},
+      {"id": "stu_13", "name": "حسن محمد حسن عبدالله", "cls": "3ب1"},
+      {"id": "stu_14", "name": "حسين رضا محمد يحيى", "cls": "3ب1"},
+      {"id": "stu_15", "name": "حسين علي حبيب علي", "cls": "3ب1"},
+      {"id": "stu_16", "name": "حسين علي عيسى احمد", "cls": "3ب1"},
+      {"id": "stu_17", "name": "حمد حسين عبدعلي الصيرفي", "cls": "3ب1"},
+      {"id": "stu_18", "name": "راشد حمد راشد العميري", "cls": "3ب1"},
+      {"id": "stu_19", "name": "رضا جاسم حسن الهدار", "cls": "3ب1"},
+      {"id": "stu_20", "name": "سلمان محمد فاضل رجب", "cls": "3ب1"},
+      {"id": "stu_21", "name": "عباس عادل عبدالله الهدار", "cls": "3ب1"},
+      {"id": "stu_22", "name": "عبدالله عيسى سلمان الدوسري", "cls": "3ب1"},
+      {"id": "stu_23", "name": "عبدالله محمود عبدالله يوسف", "cls": "3ب1"},
+      {"id": "stu_24", "name": "عبدالوهاب نشوان جار الله الكهالي", "cls": "3ب1"},
+      {"id": "stu_25", "name": "علي حسن سعيد مهدي", "cls": "3ب1"},
+      {"id": "stu_26", "name": "علي محسن علي علي", "cls": "3ب1"},
+      {"id": "stu_27", "name": "علي محمد عبدالله المويشي", "cls": "3ب1"},
+      {"id": "stu_28", "name": "مبارك محمد يوسف مسلم", "cls": "3ب1"},
+      {"id": "stu_29", "name": "محمد ابراهيم احمد عريعر", "cls": "3ب1"},
+      {"id": "stu_30", "name": "محمد حسين علي محمد", "cls": "3ب1"},
+      {"id": "stu_31", "name": "محمد حمد محمد الحمد", "cls": "3ب1"},
+      {"id": "stu_32", "name": "نواف فهد محمد العميري", "cls": "3ب1"},
+      {"id": "stu_33", "name": "هادي عيسى يوسف درويش", "cls": "3ب1"},
+      {"id": "stu_34", "name": "يوسف حسين عبدالشهيد الهدار", "cls": "3ب1"},
+      {"id": "stu_35", "name": "يوسف صلاح مهدي عبدالله", "cls": "3ب1"},
+      {"id": "stu_36", "name": "يوسف علي احمد عبدالعال", "cls": "3ب1"},
+      {"id": "stu_1", "name": "إبراهيم محمد يعقوب جواد", "cls": "4ب1"},
+      {"id": "stu_2", "name": "أحمد عبدالله احمد الهدار", "cls": "4ب1"},
+      {"id": "stu_3", "name": "احمد علي محمد الهدار", "cls": "4ب1"},
+      {"id": "stu_4", "name": "الياس علي عبدالرضا فيوضات", "cls": "4ب1"},
+      {"id": "stu_5", "name": "حسن رضا حسن علي", "cls": "4ب1"},
+      {"id": "stu_6", "name": "حسن محمد حسن علي", "cls": "4ب1"},
+      {"id": "stu_7", "name": "حسين عبدالله خليل احمد", "cls": "4ب1"},
+      {"id": "stu_8", "name": "حسين كميل حبيب سلمان", "cls": "4ب1"},
+      {"id": "stu_9", "name": "حيدر محمد علي سلمان", "cls": "4ب1"},
+      {"id": "stu_10", "name": "راشد حميد علي الهدار", "cls": "4ب1"},
+      {"id": "stu_11", "name": "سعيد عبدالرحمن سعيد الخالدي", "cls": "4ب1"},
+      {"id": "stu_12", "name": "سعيد محمد سعيد سلمان", "cls": "4ب1"},
+      {"id": "stu_13", "name": "صادق جاسم كاظم احمد", "cls": "4ب1"},
+      {"id": "stu_14", "name": "عباس ابراهيم حسن عبدالله", "cls": "4ب1"},
+      {"id": "stu_15", "name": "عباس عقيل محمد العرادي", "cls": "4ب1"},
+      {"id": "stu_16", "name": "عبدالله سلمان عبدالله عبدالله", "cls": "4ب1"},
+      {"id": "stu_17", "name": "عبدالله فاضل عباس شريف", "cls": "4ب1"},
+      {"id": "stu_18", "name": "علي احمد جاسم علي", "cls": "4ب1"},
+      {"id": "stu_19", "name": "علي احمد مكي علي", "cls": "4ب1"},
+      {"id": "stu_20", "name": "علي عبدالقادر علي خلف", "cls": "4ب1"},
+      {"id": "stu_21", "name": "علي محمد خليل ابراهيم", "cls": "4ب1"},
+      {"id": "stu_22", "name": "محمد احمد عبدالوهاب الهدار", "cls": "4ب1"},
+      {"id": "stu_23", "name": "محمد حمزه محمد عبدالعال", "cls": "4ب1"},
+      {"id": "stu_24", "name": "منصور علي منصور الهدار", "cls": "4ب1"},
+      {"id": "stu_25", "name": "هيثم خالد ذاعر المحمدي", "cls": "4ب1"},
+      {"id": "stu_1", "name": "أحمد جعفر عبدالله عبدالله", "cls": "4ب2"},
+      {"id": "stu_2", "name": "أحمد علي ابراهيم الشيخ", "cls": "4ب2"},
+      {"id": "stu_3", "name": "آدم محمد حسن حسن", "cls": "4ب2"},
+      {"id": "stu_4", "name": "آدم محمود عبدالله الجزيري", "cls": "4ب2"},
+      {"id": "stu_5", "name": "السيد نبيل عيسى نبيل الوداعي", "cls": "4ب2"},
+      {"id": "stu_6", "name": "أمير حسين احمد شهابي", "cls": "4ب2"},
+      {"id": "stu_7", "name": "حسن سمير حسن ابراهيم", "cls": "4ب2"},
+      {"id": "stu_8", "name": "حسين عبدالله جميل سباع", "cls": "4ب2"},
+      {"id": "stu_9", "name": "حيدر علي عبدالله جواد", "cls": "4ب2"},
+      {"id": "stu_10", "name": "خالد هيثم عبده المظرحي", "cls": "4ب2"},
+      {"id": "stu_11", "name": "راشد عبدالرحمن الرفاعي", "cls": "4ب2"},
+      {"id": "stu_12", "name": "صادق جعفر عبدالله الهدار", "cls": "4ب2"},
+      {"id": "stu_13", "name": "عبدالله خالد محمد صبح", "cls": "4ب2"},
+      {"id": "stu_14", "name": "علي احمد علي عيسى", "cls": "4ب2"},
+      {"id": "stu_15", "name": "علي حسين علي محمد", "cls": "4ب2"},
+      {"id": "stu_16", "name": "علي محمد جواد عيسى", "cls": "4ب2"},
+      {"id": "stu_17", "name": "قاسم حسن عبدالله عبدالله", "cls": "4ب2"},
+      {"id": "stu_18", "name": "محسن علي حسن محمد", "cls": "4ب2"},
+      {"id": "stu_19", "name": "محمد فهد محمد محمد", "cls": "4ب2"},
+      {"id": "stu_20", "name": "محمد ناصر محمد عبدالرحمن", "cls": "4ب2"},
+      {"id": "stu_21", "name": "مكي احمد حسن علي", "cls": "4ب2"},
+      {"id": "stu_22", "name": "ناجي جعفر ناجي احمد", "cls": "4ب2"},
+      {"id": "stu_1", "name": "أحمد حسين علي الهدار", "cls": "5ب1"},
+      {"id": "stu_2", "name": "أدم عطيه عبدالله الهدار", "cls": "5ب1"},
+      {"id": "stu_3", "name": "جواد محمود محمد علي البحراني", "cls": "5ب1"},
+      {"id": "stu_4", "name": "حسن محمود عبدالكريم نعمه", "cls": "5ب1"},
+      {"id": "stu_5", "name": "حسين حسن علي الهدار", "cls": "5ب1"},
+      {"id": "stu_6", "name": "حسين عبدالله احمد عبدالله", "cls": "5ب1"},
+      {"id": "stu_7", "name": "حمد عبدالله هلال البريكي", "cls": "5ب1"},
+      {"id": "stu_8", "name": "زيد علي مرزوق الهدار", "cls": "5ب1"},
+      {"id": "stu_9", "name": "عبدالرحمن خليفه تركي العنبر", "cls": "5ب1"},
+      {"id": "stu_10", "name": "عبدالله حسين عبدالله محمد", "cls": "5ب1"},
+      {"id": "stu_11", "name": "علي جاسم علي الهملي", "cls": "5ب1"},
+      {"id": "stu_12", "name": "علي عادل عبدالله الهدار", "cls": "5ب1"},
+      {"id": "stu_13", "name": "علي محمد علي محمد", "cls": "5ب1"},
+      {"id": "stu_14", "name": "فيصل سلطان نافل الشرعه", "cls": "5ب1"},
+      {"id": "stu_15", "name": "محمد ابراهيم سلمان سليمان", "cls": "5ب1"},
+      {"id": "stu_16", "name": "محمد جميل جاسم ابراهيم", "cls": "5ب1"},
+      {"id": "stu_17", "name": "محمد ساري محمد المزايده", "cls": "5ب1"},
+      {"id": "stu_18", "name": "محمد ياسر عبدعلي عبدالله", "cls": "5ب1"},
+      {"id": "stu_19", "name": "ناصر علي ناصر العطاوي", "cls": "5ب1"},
+      {"id": "stu_1", "name": "السيد علي حيدر شبر علي", "cls": "5ب2"},
+      {"id": "stu_2", "name": "السيد هادي علي عدنان علي", "cls": "5ب2"},
+      {"id": "stu_3", "name": "حسن عبدالله خليل احمد", "cls": "5ب2"},
+      {"id": "stu_4", "name": "حسين عبدالستار عبدالمهدي شهاب", "cls": "5ب2"},
+      {"id": "stu_5", "name": "حسين محمد عبدالكريم احمد", "cls": "5ب2"},
+      {"id": "stu_6", "name": "حسين محمد محفوظ الهدار", "cls": "5ب2"},
+      {"id": "stu_7", "name": "خليفة مشرف خليفه سعود", "cls": "5ب2"},
+      {"id": "stu_8", "name": "خليل ابراهيم خليل حسن", "cls": "5ب2"},
+      {"id": "stu_9", "name": "سلمان احمد سلمان الهدار", "cls": "5ب2"},
+      {"id": "stu_10", "name": "عبدالعزيز سعد عيد العميري", "cls": "5ب2"},
+      {"id": "stu_11", "name": "عبدالله علي اسماعيل متروك", "cls": "5ب2"},
+      {"id": "stu_12", "name": "علي حسين عبدعلي الصيرفي", "cls": "5ب2"},
+      {"id": "stu_13", "name": "علي خالد صلاح مسعود", "cls": "5ب2"},
+      {"id": "stu_14", "name": "قتيبه غازي محمد الياسي", "cls": "5ب2"},
+      {"id": "stu_15", "name": "قصي عبدالرحمن رمضان الرفاعي", "cls": "5ب2"},
+      {"id": "stu_16", "name": "كاظم حسين جاسم صوله", "cls": "5ب2"},
+      {"id": "stu_17", "name": "كرار عبدالجليل كاظم احمد", "cls": "5ب2"},
+      {"id": "stu_18", "name": "محمد احمد محمد حريم", "cls": "5ب2"},
+      {"id": "stu_19", "name": "محمد احمد يعقوب علي", "cls": "5ب2"},
+      {"id": "stu_20", "name": "محمد بدر عايد الشمري", "cls": "5ب2"},
+      {"id": "stu_21", "name": "محمد جاسم علي الهدار", "cls": "5ب2"},
+      {"id": "stu_22", "name": "محمد علي مهدي عبدالله", "cls": "5ب2"},
+      {"id": "stu_1", "name": "إبراهيم محمد خليل احمد", "cls": "6ب1"},
+      {"id": "stu_2", "name": "أحمد ابراهيم احمد عريعر", "cls": "6ب1"},
+      {"id": "stu_3", "name": "احمد عبدالشهيد احمد عبدالعال", "cls": "6ب1"},
+      {"id": "stu_4", "name": "السيد حسن محمد عطيه محمد", "cls": "6ب1"},
+      {"id": "stu_5", "name": "جهاد محمد حبيب سلمان", "cls": "6ب1"},
+      {"id": "stu_6", "name": "حسين ابراهيم حسين الهدار", "cls": "6ب1"},
+      {"id": "stu_7", "name": "حسين جاسم حسن الهدار", "cls": "6ب1"},
+      {"id": "stu_8", "name": "حسين شهاب احمد الهدار", "cls": "6ب1"},
+      {"id": "stu_9", "name": "حسين علي حسن محمد", "cls": "6ب1"},
+      {"id": "stu_10", "name": "حيدر علي حبيب ابراهيم", "cls": "6ب1"},
+      {"id": "stu_11", "name": "رضا ياسر جمعه ابراهيم", "cls": "6ب1"},
+      {"id": "stu_12", "name": "طارق عبدالجليل احمد الصيادي", "cls": "6ب1"},
+      {"id": "stu_13", "name": "علي ابراهيم احمد سليمان", "cls": "6ب1"},
+      {"id": "stu_14", "name": "علي رضا حسين علي الهدار", "cls": "6ب1"},
+      {"id": "stu_15", "name": "علي محمد عبدالله جواد", "cls": "6ب1"},
+      {"id": "stu_16", "name": "محمد جاسم عبدالله حسن", "cls": "6ب1"},
+      {"id": "stu_17", "name": "محمد مبارك محمد محمد", "cls": "6ب1"},
+      {"id": "stu_18", "name": "محمود علي ناجي احمد", "cls": "6ب1"},
+      {"id": "stu_19", "name": "وليد خالد محمد صبح", "cls": "6ب1"},
+      {"id": "stu_1", "name": "آدم احمد محمد الهطوري", "cls": "6ب2"},
+      {"id": "stu_2", "name": "السيد هادي جعفر علوي احمد", "cls": "6ب2"},
+      {"id": "stu_3", "name": "جاسم محمد يعقوب جواد", "cls": "6ب2"},
+      {"id": "stu_4", "name": "حسن ابراهيم حسن حسن", "cls": "6ب2"},
+      {"id": "stu_5", "name": "خليل مشعل ابراهيم الحسن", "cls": "6ب2"},
+      {"id": "stu_6", "name": "سجاد جابر حميد العلوي", "cls": "6ب2"},
+      {"id": "stu_7", "name": "سعد ابراهيم محمد القلاف", "cls": "6ب2"},
+      {"id": "stu_8", "name": "سعيد عبدالعزيز سعيد الخالدي", "cls": "6ب2"},
+      {"id": "stu_9", "name": "عبدالعزيز حسين عبدالكريم علي", "cls": "6ب2"},
+      {"id": "stu_10", "name": "عبدالعزيز ناصر حمدي احمد", "cls": "6ب2"},
+      {"id": "stu_11", "name": "علي حسن محمد علي", "cls": "6ب2"},
+      {"id": "stu_12", "name": "علي رضا ابراهيم حسن جواد", "cls": "6ب2"},
+      {"id": "stu_13", "name": "ليث بن محمد بن حيدر النخلي", "cls": "6ب2"},
+      {"id": "stu_14", "name": "مجتبى ميرزا كاظم احمد", "cls": "6ب2"},
+      {"id": "stu_15", "name": "محمد علي احمد عبدالعال", "cls": "6ب2"},
+      {"id": "stu_16", "name": "مهدي محمد حبيب جواد", "cls": "6ب2"},
+      {"id": "stu_17", "name": "هود حسين عبدالشهيد الهدار", "cls": "6ب2"},
+      {"id": "stu_18", "name": "وليد ابراهيم شاكر علي", "cls": "6ب2"}
+    ];
 
     const INITIAL_STUDENTS = RAW_INITIAL_STUDENTS.map((s, idx) => ({
       ...s,
-      id: `${s.cls}_${s.id || idx + 1}`
+      id: `${s.cls}__${s.id || idx + 1}`
     }));
 
     const STATUS_LABELS = {
@@ -284,11 +496,29 @@
     };
 
     const todayStr = new Date().toISOString().split('T')[0];
-    const STORAGE_ROSTER_KEY = 'aljasra_hader_roster_2026_v2';
-    const STORAGE_ATT_KEY = 'aljasra_hader_attendance_2026_v2';
+    const STORAGE_ROSTER_KEY = 'aljasra_hader_roster_2026_v3';
+    const STORAGE_ATT_KEY = 'aljasra_hader_attendance_2026_v3';
 
     function buildInitialStudents() {
       return INITIAL_STUDENTS.map(s => ({ ...s }));
+    }
+
+    function getStudentRecordKey(student) {
+      return `${student.cls}__${student.id}`;
+    }
+
+    function deduplicateRoster(list) {
+      const seen = new Set();
+      const out = [];
+      for (const s of (Array.isArray(list) ? list : [])) {
+        if (!s || !s.name || !s.cls) continue;
+        const normalizedId = String(s.id || '').includes('__') ? String(s.id) : `${s.cls}__${s.id || out.length + 1}`;
+        const key = `${s.cls}__${normalizedId}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({ ...s, id: normalizedId });
+      }
+      return out;
     }
 
     const state = {
@@ -304,9 +534,10 @@
       unsubAtt: null
     };
 
-    function getDayRecord(dateStr, studentId) {
+    function getDayRecordByStudent(dateStr, student) {
       const dayRecs = state.attendanceByDate?.[dateStr] || {};
-      const rec = dayRecs[studentId];
+      const compositeKey = getStudentRecordKey(student);
+      const rec = dayRecs[compositeKey] || dayRecs[student.id];
       return {
         status: rec?.status || 'present',
         note: rec?.note || ''
@@ -318,7 +549,8 @@
         const raw = localStorage.getItem(STORAGE_ROSTER_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
+          const cleaned = deduplicateRoster(parsed);
+          if (cleaned.length) return cleaned;
         }
       } catch (_) {}
       return buildInitialStudents();
@@ -368,9 +600,12 @@
       const rosterRef = doc(state.db, 'aljasra_hader_2026', 'roster');
       state.unsubRoster = onSnapshot(rosterRef, (snap) => {
         if (snap.exists() && Array.isArray(snap.data().students) && snap.data().students.length) {
-          state.students = snap.data().students;
-          localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(state.students));
-          renderAll();
+          const cleaned = deduplicateRoster(snap.data().students);
+          if (cleaned.length) {
+            state.students = cleaned;
+            localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(state.students));
+            renderAll();
+          }
         }
       }, () => {});
 
@@ -383,7 +618,7 @@
       const targetDate = state.date;
       const attRef = doc(state.db, 'aljasra_hader_2026', `attendance_${targetDate}`);
       state.unsubAtt = onSnapshot(attRef, (snap) => {
-        if (snap.exists() && snap.data().records) {
+        if (snap.exists() && snap.data().records && typeof snap.data().records === 'object') {
           state.attendanceByDate[targetDate] = snap.data().records;
         } else {
           state.attendanceByDate[targetDate] = {};
@@ -394,6 +629,7 @@
     }
 
     async function saveRosterToCloud() {
+      state.students = deduplicateRoster(state.students);
       localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(state.students));
       if (!state.db) return;
       try {
@@ -432,7 +668,7 @@
 
     function getVisibleStudents() {
       const q = (document.getElementById('searchInput').value || '').trim();
-      let list = state.students;
+      let list = deduplicateRoster(state.students);
       if (state.role === 'teacher') {
         list = list.filter(s => s.cls === state.teacherClass);
       } else {
@@ -446,7 +682,7 @@
     function renderStats(list) {
       let absent = 0, late = 0;
       for (const s of list) {
-        const st = getDayRecord(state.date, s.id).status;
+        const st = getDayRecordByStudent(state.date, s).status;
         if (st === 'absent') absent++;
         else if (st === 'late' || st === 'excused') late++;
       }
@@ -464,15 +700,16 @@
       const tbody = document.getElementById('attendanceTableBody');
 
       tbody.innerHTML = list.map((s, i) => {
-        const rec = getDayRecord(state.date, s.id);
+        const rec = getDayRecordByStudent(state.date, s);
         const st = rec.status;
+        const key = getStudentRecordKey(s);
         const btnCls = (target, activeCls) =>
           `px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
             st === target ? activeCls : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
           }`;
 
         return `
-          <tr data-id="${s.id}">
+          <tr data-key="${key}">
             <td class="py-2.5 px-4 text-xs text-slate-500">${i + 1}</td>
             <td class="py-2.5 px-4 font-bold text-slate-900">${s.name}</td>
             <td class="py-2.5 px-4 text-xs font-bold text-emerald-800">${s.cls}</td>
@@ -485,7 +722,7 @@
               </div>
             </td>
             <td class="py-2.5 px-4">
-              <input type="text" data-note="${s.id}" value="${rec.note}" placeholder="ملاحظة..." class="w-36 rounded-lg border border-slate-200 px-2 py-1 text-xs" />
+              <input type="text" data-note-key="${key}" value="${rec.note}" placeholder="ملاحظة..." class="w-36 rounded-lg border border-slate-200 px-2 py-1 text-xs" />
             </td>
           </tr>
         `;
@@ -496,7 +733,7 @@
       if (state.role !== 'admin') return;
       const clsFilter = document.getElementById('manageClassFilter').value;
       const q = (document.getElementById('manageSearchInput').value || '').trim();
-      let list = state.students;
+      let list = deduplicateRoster(state.students);
       if (clsFilter && clsFilter !== 'ALL') list = list.filter(s => s.cls === clsFilter);
       if (q) list = list.filter(s => s.name.includes(q));
 
@@ -616,17 +853,20 @@
     attBody.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-status]');
       if (!btn) return;
-      const row = btn.closest('tr[data-id]');
+      const row = btn.closest('tr[data-key]');
       if (!row) return;
-      const id = row.dataset.id;
+      const key = row.dataset.key;
+      const student = state.students.find(s => getStudentRecordKey(s) === key);
+      if (!student) return;
       const status = btn.dataset.status;
 
       if (!state.attendanceByDate[state.date]) state.attendanceByDate[state.date] = {};
-      const prev = getDayRecord(state.date, id);
+      const prev = getDayRecordByStudent(state.date, student);
       if (status === 'present' && !prev.note) {
-        delete state.attendanceByDate[state.date][id];
+        delete state.attendanceByDate[state.date][key];
+        delete state.attendanceByDate[state.date][student.id];
       } else {
-        state.attendanceByDate[state.date][id] = { note: prev.note, status };
+        state.attendanceByDate[state.date][key] = { note: prev.note, status };
       }
 
       renderAttendanceTable();
@@ -634,12 +874,15 @@
     });
 
     attBody.addEventListener('input', (e) => {
-      const input = e.target.closest('input[data-note]');
+      const input = e.target.closest('input[data-note-key]');
       if (!input) return;
-      const id = input.dataset.note;
+      const key = input.dataset.noteKey;
+      const student = state.students.find(s => getStudentRecordKey(s) === key);
+      if (!student) return;
+
       if (!state.attendanceByDate[state.date]) state.attendanceByDate[state.date] = {};
-      const prev = getDayRecord(state.date, id);
-      state.attendanceByDate[state.date][id] = { status: prev.status, note: input.value };
+      const prev = getDayRecordByStudent(state.date, student);
+      state.attendanceByDate[state.date][key] = { status: prev.status, note: input.value };
       saveAttendanceToCloud();
     });
 
@@ -647,11 +890,13 @@
       const list = getVisibleStudents();
       if (!state.attendanceByDate[state.date]) state.attendanceByDate[state.date] = {};
       for (const s of list) {
-        const prev = getDayRecord(state.date, s.id);
+        const key = getStudentRecordKey(s);
+        const prev = getDayRecordByStudent(state.date, s);
         if (!prev.note) {
+          delete state.attendanceByDate[state.date][key];
           delete state.attendanceByDate[state.date][s.id];
         } else {
-          state.attendanceByDate[state.date][s.id] = { status: 'present', note: prev.note };
+          state.attendanceByDate[state.date][key] = { status: 'present', note: prev.note };
         }
       }
       renderAttendanceTable();
@@ -696,7 +941,7 @@
       const name = document.getElementById('newStudentName').value.trim();
       const cls = document.getElementById('newStudentClass').value;
       if (!name) return;
-      state.students.push({ id: `${cls}_s_${Date.now()}`, name, cls });
+      state.students.push({ id: `${cls}__s_${Date.now()}`, name, cls });
       document.getElementById('newStudentName').value = '';
       saveRosterToCloud();
       renderAll();
@@ -722,6 +967,7 @@
       if (student) {
         student.name = name;
         student.cls = cls;
+        student.id = student.id.includes('__') ? `${cls}__${student.id.split('__').slice(1).join('__')}` : `${cls}__${student.id}`;
         saveRosterToCloud();
         renderAll();
         showToast('تم تحديث بيانات الطالب');
@@ -757,7 +1003,7 @@
       const list = getVisibleStudents();
       const rows = [['الرقم', 'اسم الطالب', 'الفرقة', 'التاريخ', 'الحالة', 'ملاحظة']];
       list.forEach((s, idx) => {
-        const r = getDayRecord(state.date, s.id);
+        const r = getDayRecordByStudent(state.date, s);
         rows.push([idx + 1, s.name, s.cls, state.date, STATUS_LABELS[r.status] || 'حاضر', r.note]);
       });
       const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
@@ -775,7 +1021,7 @@
       const absentNames = [];
       const lateNames = [];
       for (const s of list) {
-        const r = getDayRecord(state.date, s.id);
+        const r = getDayRecordByStudent(state.date, s);
         if (r.status === 'absent') absentNames.push(`${s.name} (${s.cls})`);
         else if (r.status === 'late' || r.status === 'excused') {
           lateNames.push(`${s.name} (${s.cls}) — ${STATUS_LABELS[r.status]}`);
@@ -819,13 +1065,14 @@
         const name = String(item.name || '').trim();
         const cls = String(item.cls || item.class || CLASSES[0] || '1ب1').trim();
         if (!name) return;
+        const rawId = item.id ? String(item.id) : `imp_${Date.now()}_${idx}`;
         cleaned.push({
-          id: item.id ? `${cls}_${String(item.id)}` : `${cls}_imp_${Date.now()}_${idx}`,
+          id: rawId.includes('__') ? rawId : `${cls}__${rawId}`,
           name,
           cls
         });
       });
-      return cleaned;
+      return deduplicateRoster(cleaned);
     }
 
     document.getElementById('importRosterInput').addEventListener('change', async (e) => {
