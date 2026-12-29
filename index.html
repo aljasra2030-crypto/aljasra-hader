@@ -10,16 +10,83 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { font-family: 'Cairo', sans-serif; }
+    :root {
+      --brand-primary: #064e3b;
+      --brand-secondary: #047857;
+      --surface-bg: #f8fafc;
+      --surface-card: #ffffff;
+      --surface-border: #cbd5e1;
+      --ext-refresh-bg: #f0f9ff;
+      --ext-refresh-text: #0c4a6e;
+      --ext-refresh-border: #7dd3fc;
+      --ext-csv-bg: #3730a3;
+      --ext-csv-hover: #312e81;
+      --ext-wa-bg: #16a34a;
+      --ext-wa-hover: #15803d;
+      --ext-logout-bg: #e11d48;
+      --ext-logout-hover: #be123c;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--surface-bg);
+    }
+
+    .ext-btn {
+      border-width: 1.5px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .ext-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+    }
+
+    .ext-btn-refresh {
+      background-color: var(--ext-refresh-bg);
+      color: var(--ext-refresh-text);
+      border-color: var(--ext-refresh-border);
+    }
+
+    .ext-btn-csv {
+      background-color: var(--ext-csv-bg);
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+
+    .ext-btn-csv:hover {
+      background-color: var(--ext-csv-hover);
+    }
+
+    .ext-btn-wa {
+      background-color: var(--ext-wa-bg);
+      color: #ffffff;
+      border-color: #86efac;
+    }
+
+    .ext-btn-wa:hover {
+      background-color: var(--ext-wa-hover);
+    }
+
+    .ext-btn-logout {
+      background-color: var(--ext-logout-bg);
+      color: #ffffff;
+      border-color: #fda4af;
+    }
+
+    .ext-btn-logout:hover {
+      background-color: var(--ext-logout-hover);
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <!-- الشريط العلوي -->
-  <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-30">
+  <header class="bg-emerald-950 text-white shadow-md sticky top-0 z-30 border-b border-emerald-800">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-emerald-700/80 border border-emerald-400/30 flex items-center justify-center text-xl font-extrabold">
+        <div class="w-11 h-11 rounded-xl bg-emerald-800 border border-emerald-400/40 flex items-center justify-center text-xl font-extrabold">
           <i class="fa-solid fa-school"></i>
         </div>
         <div>
@@ -29,10 +96,10 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <span id="syncBadge" class="text-xs px-3 py-1.5 rounded-full bg-emerald-800 text-emerald-100 flex items-center gap-1.5">
+        <span id="syncBadge" class="text-xs px-3 py-1.5 rounded-full bg-emerald-900 border border-emerald-600/50 text-emerald-100 flex items-center gap-1.5">
           <i class="fa-solid fa-circle-notch fa-spin"></i> جاري الربط...
         </span>
-        <button id="logoutBtn" class="hidden text-xs px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 font-bold transition">
+        <button id="logoutBtn" class="ext-btn ext-btn-logout hidden text-xs px-3.5 py-1.5 rounded-xl font-bold">
           <i class="fa-solid fa-right-from-bracket ml-1"></i> خروج
         </button>
       </div>
@@ -50,8 +117,8 @@
         <p class="text-xs text-slate-500">اختر شعبتك لتسجيل الحضور أو ادخل كإدارة المدرسة</p>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
-        <button type="button" id="tabTeacher" class="py-2 rounded-lg text-sm font-bold bg-white text-emerald-900 shadow-sm">
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button type="button" id="tabTeacher" class="py-2 rounded-lg text-sm font-bold bg-white text-emerald-900 shadow-sm ring-1 ring-emerald-200">
           معلم صف
         </button>
         <button type="button" id="tabAdmin" class="py-2 rounded-lg text-sm font-bold text-slate-600">
@@ -68,7 +135,7 @@
           <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم المعلم (اختياري)</label>
           <input type="text" id="teacherNameInput" placeholder="مثال: أ. محمد حسن" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">
+        <button type="submit" class="ext-btn w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-500 font-bold text-sm">
           دخول كمعلم صف
         </button>
       </form>
@@ -84,7 +151,7 @@
             <i class="fa-solid fa-circle-exclamation ml-1"></i> رمز المرور غير صحيح
           </p>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+        <button type="submit" class="ext-btn w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border-slate-600 font-bold text-sm">
           دخول الإدارة
         </button>
       </form>
@@ -93,27 +160,27 @@
 
   <!-- التطبيق الرئيسي -->
   <main id="appScreen" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
-    <section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
       <div class="flex flex-wrap items-center gap-3">
-        <span id="rolePill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900"></span>
+        <span id="rolePill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300"></span>
         <div class="flex items-center gap-2">
           <label for="datePicker" class="text-xs font-bold text-slate-600">التاريخ:</label>
-          <input type="date" id="datePicker" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold" />
+          <input type="date" id="datePicker" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-slate-50" />
         </div>
         <div id="adminClassFilterWrap" class="hidden items-center gap-2">
           <label for="adminClassFilter" class="text-xs font-bold text-slate-600">الفرقة:</label>
-          <select id="adminClassFilter" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold"></select>
+          <select id="adminClassFilter" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-slate-50"></select>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="refreshBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+        <button id="refreshBtn" class="ext-btn ext-btn-refresh px-3.5 py-2 rounded-xl text-xs font-bold">
           <i class="fa-solid fa-rotate ml-1"></i> تحديث فوري
         </button>
-        <button id="exportCsvBtn" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+        <button id="exportCsvBtn" class="ext-btn ext-btn-csv px-3.5 py-2 rounded-xl text-xs font-bold">
           <i class="fa-solid fa-file-csv ml-1"></i> تصدير CSV
         </button>
-        <button id="whatsappBtn" class="px-3 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold">
+        <button id="whatsappBtn" class="ext-btn ext-btn-wa px-3.5 py-2 rounded-xl text-xs font-bold">
           <i class="fa-brands fa-whatsapp ml-1"></i> تقرير واتساب
         </button>
       </div>
@@ -140,19 +207,22 @@
       </div>
     </section>
 
-    <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
-      <button id="navAttendance" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-900 text-white">
+    <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2.5">
+      <button id="navAttendance" class="ext-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-900 text-white border-emerald-400 ring-2 ring-emerald-200">
         كشف الحضور والغياب
       </button>
-      <button id="navManage" class="hidden px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-700">
+      <button id="navMonthly" class="ext-btn hidden px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border-slate-300">
+        الإحصاء الشهري (الإدارة فقط)
+      </button>
+      <button id="navManage" class="ext-btn hidden px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border-slate-300">
         إدارة الطلبة والفرق (الإدارة فقط)
       </button>
     </div>
 
-    <section id="attendanceSection" class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+    <section id="attendanceSection" class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
       <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <input type="text" id="searchInput" placeholder="بحث باسم الطالب..." class="w-full sm:w-72 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
-        <button id="markAllPresentBtn" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200">
+        <button id="markAllPresentBtn" class="ext-btn px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border-emerald-300">
           تحديد الكل حاضر
         </button>
       </div>
@@ -173,16 +243,83 @@
       </div>
     </section>
 
+    <!-- قسم الإحصاء الشهري (للإدارة فقط) -->
+    <section id="monthlySection" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-end justify-between gap-3 shadow-sm">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <label for="monthlyMonthInput" class="block text-xs font-bold text-slate-600 mb-1">الشهر</label>
+            <input type="month" id="monthlyMonthInput" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50" />
+          </div>
+          <div>
+            <label for="monthlyClassFilter" class="block text-xs font-bold text-slate-600 mb-1">الفرقة</label>
+            <select id="monthlyClassFilter" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50"></select>
+          </div>
+          <div>
+            <label for="monthlySearchInput" class="block text-xs font-bold text-slate-600 mb-1">بحث</label>
+            <input type="text" id="monthlySearchInput" placeholder="اسم الطالب..." class="rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="loadMonthlyBtn" class="ext-btn ext-btn-refresh px-3.5 py-2 rounded-xl text-xs font-bold">
+            <i class="fa-solid fa-magnifying-glass-chart ml-1"></i> احتساب الشهر
+          </button>
+          <button type="button" id="exportMonthlyCsvBtn" class="ext-btn ext-btn-csv px-3.5 py-2 rounded-xl text-xs font-bold">
+            <i class="fa-solid fa-file-csv ml-1"></i> تصدير إحصاء الشهر CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <p class="text-xs text-slate-500 font-bold">الأيام المسجلة في الشهر</p>
+          <p id="monthlyDaysCount" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-rose-200 p-4">
+          <p class="text-xs text-rose-700 font-bold">إجمالي أيام الغياب</p>
+          <p id="monthlyAbsentTotal" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-amber-200 p-4">
+          <p class="text-xs text-amber-700 font-bold">إجمالي التأخر / الاستئذان</p>
+          <p id="monthlyLateTotal" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200 p-4">
+          <p class="text-xs text-emerald-700 font-bold">متوسط نسبة الغياب</p>
+          <p id="monthlyAbsentRate" class="text-2xl font-extrabold text-emerald-700 mt-1">0%</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-sm">
+            <thead class="bg-slate-50 text-slate-600 text-xs">
+              <tr>
+                <th class="py-3 px-4">#</th>
+                <th class="py-3 px-4">اسم الطالب</th>
+                <th class="py-3 px-4">الفرقة</th>
+                <th class="py-3 px-4">أيام الحضور</th>
+                <th class="py-3 px-4">أيام الغياب</th>
+                <th class="py-3 px-4">تأخر / مستأذن</th>
+                <th class="py-3 px-4">نسبة الغياب</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <section id="manageSection" class="hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h3 class="font-extrabold text-slate-900">إضافة طالب جديد</h3>
           <div class="flex flex-wrap items-center gap-2">
-            <label for="importRosterInput" class="cursor-pointer px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold border border-indigo-200">
+            <label for="importRosterInput" class="ext-btn cursor-pointer px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold border-indigo-300">
               <i class="fa-solid fa-file-import ml-1"></i> استيراد كشف (CSV / JSON)
             </label>
             <input type="file" id="importRosterInput" accept=".csv,.json,text/csv,application/json" class="hidden" />
-            <button id="resetRosterBtn" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200">
+            <button id="resetRosterBtn" class="ext-btn px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border-rose-300">
               <i class="fa-solid fa-rotate-left ml-1"></i> استعادة الكشف الرسمي (211 طالباً)
             </button>
           </div>
@@ -191,7 +328,7 @@
         <form id="addStudentForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input type="text" id="newStudentName" placeholder="الاسم الرباعي للطالب" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           <select id="newStudentClass" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
-          <button type="submit" class="rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm py-2">
+          <button type="submit" class="ext-btn rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-500 font-bold text-sm py-2">
             إضافة الطالب
           </button>
         </form>
@@ -228,10 +365,10 @@
           <p id="exceptionsModalMeta" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="copyExceptionsBtn" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200">
+          <button type="button" id="copyExceptionsBtn" class="ext-btn px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border-emerald-300">
             نسخ القائمة
           </button>
-          <button type="button" id="closeExceptionsModalBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+          <button type="button" id="closeExceptionsModalBtn" class="ext-btn px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border-slate-300">
             إغلاق
           </button>
         </div>
@@ -294,7 +431,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-    import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
     const ADMIN_PIN = '1024';
     const CLASSES = ["1ب1", "2ب1", "3ب1", "4ب1", "4ب2", "5ب1", "5ب2", "6ب1", "6ب2"];
@@ -534,6 +671,7 @@
     };
 
     const todayStr = new Date().toISOString().split('T')[0];
+    const currentMonthStr = todayStr.slice(0, 7);
     const STORAGE_ROSTER_KEY = 'aljasra_hader_roster_2026_v3';
     const STORAGE_ATT_KEY = 'aljasra_hader_attendance_2026_v3';
 
@@ -564,8 +702,11 @@
       teacherClass: CLASSES[0] || '1ب1',
       teacherName: '',
       date: todayStr,
+      month: currentMonthStr,
       students: [],
       attendanceByDate: {},
+      monthlyRows: [],
+      monthlyDaysCount: 0,
       activeTab: 'attendance',
       db: null,
       unsubRoster: null,
@@ -697,6 +838,102 @@
       } catch (_) {}
     }
 
+    function getMonthDates(monthStr) {
+      const [yStr, mStr] = (monthStr || '').split('-');
+      const year = Number(yStr);
+      const month = Number(mStr);
+      if (!year || !month) return [];
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const dates = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        dates.push(`${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+      }
+      return dates;
+    }
+
+    async function computeMonthlyStats() {
+      if (state.role !== 'admin') return;
+      const monthStr = document.getElementById('monthlyMonthInput').value || currentMonthStr;
+      state.month = monthStr;
+      const dates = getMonthDates(monthStr);
+
+      if (state.db && dates.length) {
+        await Promise.all(dates.map(async (dStr) => {
+          try {
+            const snap = await getDoc(doc(state.db, 'aljasra_hader_2026', `attendance_${dStr}`));
+            if (snap.exists() && snap.data().records && typeof snap.data().records === 'object') {
+              state.attendanceByDate[dStr] = snap.data().records;
+            }
+          } catch (_) {}
+        }));
+        localStorage.setItem(STORAGE_ATT_KEY, JSON.stringify(state.attendanceByDate));
+      }
+
+      const activeDates = dates.filter(dStr => {
+        const recs = state.attendanceByDate?.[dStr];
+        return recs && Object.keys(recs).length > 0;
+      });
+      state.monthlyDaysCount = activeDates.length;
+
+      const clsFilter = document.getElementById('monthlyClassFilter').value;
+      const q = (document.getElementById('monthlySearchInput').value || '').trim();
+      let roster = deduplicateRoster(state.students);
+      if (clsFilter && clsFilter !== 'ALL') roster = roster.filter(s => s.cls === clsFilter);
+      if (q) roster = roster.filter(s => s.name.includes(q));
+
+      let sumAbsent = 0;
+      let sumLate = 0;
+      const daysCount = state.monthlyDaysCount;
+
+      const rows = roster.map((s) => {
+        let absent = 0;
+        let late = 0;
+        for (const dStr of activeDates) {
+          const st = getDayRecordByStudent(dStr, s).status;
+          if (st === 'absent') absent++;
+          else if (st === 'late' || st === 'excused') late++;
+        }
+        const present = Math.max(0, daysCount - absent - late);
+        const rate = daysCount > 0 ? ((absent / daysCount) * 100) : 0;
+        sumAbsent += absent;
+        sumLate += late;
+        return {
+          name: s.name,
+          cls: s.cls,
+          daysCount,
+          present,
+          absent,
+          late,
+          rate
+        };
+      });
+
+      state.monthlyRows = rows;
+
+      const totalStudentDays = roster.length * daysCount;
+      const avgRate = totalStudentDays > 0 ? ((sumAbsent / totalStudentDays) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('monthlyDaysCount').textContent = daysCount;
+      document.getElementById('monthlyAbsentTotal').textContent = sumAbsent;
+      document.getElementById('monthlyLateTotal').textContent = sumLate;
+      document.getElementById('monthlyAbsentRate').textContent = `${avgRate}%`;
+
+      const tbody = document.getElementById('monthlyTableBody');
+      tbody.innerHTML = rows.length
+        ? rows.map((r, i) => `
+            <tr>
+              <td class="py-2.5 px-4 text-xs text-slate-500">${i + 1}</td>
+              <td class="py-2.5 px-4 font-bold text-slate-900">${r.name}</td>
+              <td class="py-2.5 px-4 text-xs font-bold text-emerald-800">${r.cls}</td>
+              <td class="py-2.5 px-4 font-bold text-emerald-700">${r.present}</td>
+              <td class="py-2.5 px-4 font-bold text-rose-700">${r.absent}</td>
+              <td class="py-2.5 px-4 font-bold text-amber-700">${r.late}</td>
+              <td class="py-2.5 px-4 text-xs font-bold text-slate-700">${r.rate.toFixed(1)}%</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="7" class="py-6 text-center text-xs text-slate-500">لا توجد بيانات مطابقة للشهر أو التصفية المحددة.</td></tr>`;
+    }
+
     function populateClassSelects() {
       const teacherSel = document.getElementById('teacherClassSelect');
       teacherSel.innerHTML = CLASSES.map(c => `<option value="${c}">الفرقة ${c}</option>`).join('');
@@ -709,6 +946,7 @@
       document.getElementById('newStudentClass').innerHTML = opts;
       document.getElementById('editStudentClass').innerHTML = opts;
       document.getElementById('manageClassFilter').innerHTML = `<option value="ALL">جميع الفرق</option>` + opts;
+      document.getElementById('monthlyClassFilter').innerHTML = `<option value="ALL">جميع الفرق (${CLASSES.length} شعب)</option>` + opts;
     }
 
     function getVisibleStudents() {
@@ -820,6 +1058,19 @@
       });
     }
 
+    function syncNavButtons() {
+      const navAtt = document.getElementById('navAttendance');
+      const navMon = document.getElementById('navMonthly');
+      const navMng = document.getElementById('navManage');
+      const isAdmin = state.role === 'admin';
+      const activeCls = 'ext-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-900 text-white border-emerald-400 ring-2 ring-emerald-200';
+      const idleCls = 'ext-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border-slate-300';
+
+      navAtt.className = state.activeTab === 'attendance' ? activeCls : idleCls;
+      navMon.className = `${isAdmin ? '' : 'hidden '} ${state.activeTab === 'monthly' ? activeCls : idleCls}`.trim();
+      navMng.className = `${isAdmin ? '' : 'hidden '} ${state.activeTab === 'manage' ? activeCls : idleCls}`.trim();
+    }
+
     function renderAll() {
       if (!state.role) return;
       document.getElementById('loginScreen').classList.add('hidden');
@@ -828,21 +1079,20 @@
 
       const pill = document.getElementById('rolePill');
       const adminFilterWrap = document.getElementById('adminClassFilterWrap');
-      const navManage = document.getElementById('navManage');
       const isAdmin = state.role === 'admin';
 
       if (isAdmin) {
         pill.textContent = 'إدارة المدرسة (صلاحية كاملة)';
         adminFilterWrap.classList.remove('hidden');
         adminFilterWrap.classList.add('flex');
-        navManage.classList.remove('hidden');
       } else {
         pill.textContent = `معلم الفرقة ${state.teacherClass}${state.teacherName ? ' — ' + state.teacherName : ''}`;
         adminFilterWrap.classList.add('hidden');
         adminFilterWrap.classList.remove('flex');
-        navManage.classList.add('hidden');
         state.activeTab = 'attendance';
       }
+
+      syncNavButtons();
 
       ['statAbsentCard', 'statLateCard'].forEach(id => {
         const card = document.getElementById(id);
@@ -854,12 +1104,17 @@
       document.getElementById('statAbsentHint').classList.toggle('hidden', !isAdmin);
       document.getElementById('statLateHint').classList.toggle('hidden', !isAdmin);
 
+      const isMonthly = isAdmin && state.activeTab === 'monthly';
       const isManage = isAdmin && state.activeTab === 'manage';
-      document.getElementById('attendanceSection').classList.toggle('hidden', isManage);
+      document.getElementById('attendanceSection').classList.toggle('hidden', isMonthly || isManage);
+      document.getElementById('monthlySection').classList.toggle('hidden', !isMonthly);
       document.getElementById('manageSection').classList.toggle('hidden', !isManage);
 
       renderAttendanceTable();
-      if (isAdmin) renderManageScreen();
+      if (isAdmin) {
+        renderManageScreen();
+        if (isMonthly) computeMonthlyStats();
+      }
     }
 
     let lastExceptionsText = '';
@@ -945,14 +1200,14 @@
     document.getElementById('tabTeacher').addEventListener('click', () => {
       document.getElementById('teacherLoginForm').classList.remove('hidden');
       document.getElementById('adminLoginForm').classList.add('hidden');
-      document.getElementById('tabTeacher').className = 'py-2 rounded-lg text-sm font-bold bg-white text-emerald-900 shadow-sm';
+      document.getElementById('tabTeacher').className = 'py-2 rounded-lg text-sm font-bold bg-white text-emerald-900 shadow-sm ring-1 ring-emerald-200';
       document.getElementById('tabAdmin').className = 'py-2 rounded-lg text-sm font-bold text-slate-600';
     });
 
     document.getElementById('tabAdmin').addEventListener('click', () => {
       document.getElementById('adminLoginForm').classList.remove('hidden');
       document.getElementById('teacherLoginForm').classList.add('hidden');
-      document.getElementById('tabAdmin').className = 'py-2 rounded-lg text-sm font-bold bg-white text-emerald-900 shadow-sm';
+      document.getElementById('tabAdmin').className = 'py-2 rounded-lg text-sm font-bold bg-white text-emerald-900 shadow-sm ring-1 ring-emerald-200';
       document.getElementById('tabTeacher').className = 'py-2 rounded-lg text-sm font-bold text-slate-600';
     });
 
@@ -1063,6 +1318,35 @@
       renderAll();
     });
 
+    const monthlyMonthInput = document.getElementById('monthlyMonthInput');
+    monthlyMonthInput.value = state.month;
+    document.getElementById('loadMonthlyBtn').addEventListener('click', async () => {
+      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      await computeMonthlyStats();
+      showToast('تم تحديث الإحصاء الشهري');
+    });
+    document.getElementById('monthlyClassFilter').addEventListener('change', () => {
+      if (state.role === 'admin') computeMonthlyStats();
+    });
+    document.getElementById('monthlySearchInput').addEventListener('input', () => {
+      if (state.role === 'admin') computeMonthlyStats();
+    });
+    document.getElementById('exportMonthlyCsvBtn').addEventListener('click', () => {
+      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      const rows = [['الرقم', 'اسم الطالب', 'الفرقة', 'الشهر', 'الأيام المسجلة', 'أيام الحضور', 'أيام الغياب', 'تأخر / مستأذن', 'نسبة الغياب']];
+      state.monthlyRows.forEach((r, idx) => {
+        rows.push([idx + 1, r.name, r.cls, state.month, r.daysCount, r.present, r.absent, r.late, `${r.rate.toFixed(1)}%`]);
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `monthly_attendance_${state.month}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
     document.getElementById('adminClassFilter').addEventListener('change', renderAttendanceTable);
     document.getElementById('searchInput').addEventListener('input', renderAttendanceTable);
     document.getElementById('refreshBtn').addEventListener('click', () => {
@@ -1073,16 +1357,18 @@
 
     document.getElementById('navAttendance').addEventListener('click', () => {
       state.activeTab = 'attendance';
-      document.getElementById('navAttendance').className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-900 text-white';
-      document.getElementById('navManage').className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-700';
+      renderAll();
+    });
+
+    document.getElementById('navMonthly').addEventListener('click', () => {
+      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      state.activeTab = 'monthly';
       renderAll();
     });
 
     document.getElementById('navManage').addEventListener('click', () => {
       if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
       state.activeTab = 'manage';
-      document.getElementById('navManage').className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-900 text-white';
-      document.getElementById('navAttendance').className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-700';
       renderAll();
     });
 
