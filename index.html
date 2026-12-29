@@ -13,12 +13,14 @@
     :root {
       --brand-primary: #064e3b;
       --brand-secondary: #047857;
-      --surface-bg: #f8fafc;
+      --admin-accent: #0f172a;
+      --gold-accent: #d97706;
+      --surface-bg: #f1f5f9;
       --surface-card: #ffffff;
       --surface-border: #cbd5e1;
-      --ext-refresh-bg: #f0f9ff;
-      --ext-refresh-text: #0c4a6e;
-      --ext-refresh-border: #7dd3fc;
+      --ext-refresh-bg: #eff6ff;
+      --ext-refresh-text: #1e3a8a;
+      --ext-refresh-border: #93c5fd;
       --ext-csv-bg: #3730a3;
       --ext-csv-hover: #312e81;
       --ext-wa-bg: #16a34a;
@@ -29,7 +31,19 @@
 
     body {
       font-family: 'Cairo', sans-serif;
-      background-color: var(--surface-bg);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 15%, rgba(15, 23, 42, 0.08), transparent 40%),
+        var(--surface-bg);
+    }
+
+    .login-card {
+      box-shadow: 0 22px 50px -18px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(203, 213, 225, 0.75);
+    }
+
+    .dialog-card {
+      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35);
+      border: 1px solid #e2e8f0;
     }
 
     .ext-btn {
@@ -78,15 +92,29 @@
     .ext-btn-logout:hover {
       background-color: var(--ext-logout-hover);
     }
+
+    .role-tab-teacher-active {
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -4px rgba(4, 120, 87, 0.45);
+      border: 1px solid #34d399;
+    }
+
+    .role-tab-admin-active {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fef3c7;
+      box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.5);
+      border: 1px solid #f59e0b;
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="text-slate-800 min-h-screen flex flex-col">
 
   <!-- الشريط العلوي -->
-  <header class="bg-emerald-950 text-white shadow-md sticky top-0 z-30 border-b border-emerald-800">
+  <header class="bg-gradient-to-l from-emerald-950 via-emerald-900 to-slate-900 text-white shadow-lg sticky top-0 z-30 border-b border-emerald-700/60">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-emerald-800 border border-emerald-400/40 flex items-center justify-center text-xl font-extrabold">
+        <div class="w-11 h-11 rounded-xl bg-emerald-800/90 border border-emerald-400/40 flex items-center justify-center text-xl font-extrabold shadow-inner">
           <i class="fa-solid fa-school"></i>
         </div>
         <div>
@@ -96,7 +124,7 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <span id="syncBadge" class="text-xs px-3 py-1.5 rounded-full bg-emerald-900 border border-emerald-600/50 text-emerald-100 flex items-center gap-1.5">
+        <span id="syncBadge" class="text-xs px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-emerald-100 flex items-center gap-1.5">
           <i class="fa-solid fa-circle-notch fa-spin"></i> جاري الربط...
         </span>
         <button id="logoutBtn" class="ext-btn ext-btn-logout hidden text-xs px-3.5 py-1.5 rounded-xl font-bold">
@@ -107,62 +135,70 @@
   </header>
 
   <!-- شاشة الدخول -->
-  <main id="loginScreen" class="flex-1 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-6 space-y-5">
-      <div class="text-center space-y-1">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl">
-          <i class="fa-solid fa-clipboard-user"></i>
+  <main id="loginScreen" class="flex-1 flex flex-col items-center justify-center p-4 gap-4">
+    <div class="login-card w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 space-y-5 relative overflow-hidden">
+      <div id="loginAccentBar" class="h-1.5 w-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-500 transition-all duration-300"></div>
+
+      <div class="text-center space-y-1.5">
+        <div id="loginBadgeIcon" class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-2xl transition-all duration-300">
+          <i class="fa-solid fa-chalkboard-user"></i>
         </div>
         <h2 class="text-xl font-extrabold text-slate-900">تسجيل الدخول</h2>
-        <p class="text-xs text-slate-500">اختر شعبتك لتسجيل الحضور أو ادخل كإدارة المدرسة</p>
+        <p id="loginSubtitle" class="text-xs text-slate-500">مفتاح المعلم: تسجيل حضور الشعبة المحددة</p>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
-        <button type="button" id="tabTeacher" class="py-2 rounded-lg text-sm font-bold bg-white text-emerald-900 shadow-sm ring-1 ring-emerald-200">
-          معلم صف
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+        <button type="button" id="tabTeacher" class="role-tab-teacher-active py-2.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-user-pen"></i> معلم صف
         </button>
-        <button type="button" id="tabAdmin" class="py-2 rounded-lg text-sm font-bold text-slate-600">
-          إدارة المدرسة
+        <button type="button" id="tabAdmin" class="py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-shield-halved"></i> إدارة المدرسة
         </button>
       </div>
 
       <form id="teacherLoginForm" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">اختر الشعبة / الفرقة</label>
-          <select id="teacherClassSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+        <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-emerald-950 mb-1.5">اختر الشعبة / الفرقة</label>
+            <select id="teacherClassSelect" class="w-full rounded-xl border border-emerald-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-emerald-950 mb-1.5">اسم المعلم (اختياري)</label>
+            <input type="text" id="teacherNameInput" placeholder="مثال: أ. محمد حسن" class="w-full rounded-xl border border-emerald-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم المعلم (اختياري)</label>
-          <input type="text" id="teacherNameInput" placeholder="مثال: أ. محمد حسن" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-        </div>
-        <button type="submit" class="ext-btn w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-500 font-bold text-sm">
-          دخول كمعلم صف
+        <button type="submit" class="ext-btn w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-500 font-extrabold text-sm">
+          <i class="fa-solid fa-right-to-bracket ml-1.5"></i> دخول كمعلم صف
         </button>
       </form>
 
       <form id="adminLoginForm" class="space-y-4 hidden">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">رمز المرور (PIN)</label>
+        <div class="p-3 rounded-2xl bg-slate-900/[0.04] border border-amber-300/80 space-y-2">
+          <label class="block text-xs font-bold text-slate-900 mb-1">رمز المرور الإداري (PIN)</label>
           <div class="relative">
-            <i class="fa-solid fa-key absolute right-3.5 top-3 text-slate-400"></i>
-            <input type="password" id="adminPinInput" inputmode="numeric" placeholder="أدخل رمز المرور" class="w-full pr-10 pl-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <i class="fa-solid fa-key absolute right-3.5 top-3 text-amber-600"></i>
+            <input type="password" id="adminPinInput" inputmode="numeric" placeholder="أدخل رمز المرور" class="w-full pr-10 pl-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
-          <p id="adminPinError" class="hidden text-xs text-rose-600 font-bold mt-1.5">
+          <p id="adminPinError" class="hidden text-xs text-rose-600 font-bold mt-1">
             <i class="fa-solid fa-circle-exclamation ml-1"></i> رمز المرور غير صحيح
           </p>
         </div>
-        <button type="submit" class="ext-btn w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border-slate-600 font-bold text-sm">
-          دخول الإدارة
+        <button type="submit" class="ext-btn w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-200 border-amber-500/80 font-extrabold text-sm">
+          <i class="fa-solid fa-lock-open ml-1.5"></i> دخول إدارة المدرسة
         </button>
       </form>
     </div>
+
+    <p class="text-[11px] text-slate-500 text-center">
+      لا يسمح بتداول هذا التطبيق خارج مدرسة الجسرة الابتدائية للبنين
+    </p>
   </main>
 
   <!-- التطبيق الرئيسي -->
   <main id="appScreen" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
     <section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
       <div class="flex flex-wrap items-center gap-3">
-        <span id="rolePill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300"></span>
+        <span id="rolePill" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold border"></span>
         <div class="flex items-center gap-2">
           <label for="datePicker" class="text-xs font-bold text-slate-600">التاريخ:</label>
           <input type="date" id="datePicker" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-slate-50" />
@@ -187,20 +223,20 @@
     </section>
 
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
         <p class="text-xs text-slate-500 font-bold">إجمالي الطلبة</p>
         <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
       </div>
-      <div class="bg-white rounded-2xl border border-emerald-200 p-4">
+      <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm">
         <p class="text-xs text-emerald-700 font-bold">حاضر</p>
         <p id="statPresent" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
       </div>
-      <div id="statAbsentCard" class="bg-white rounded-2xl border border-rose-200 p-4 transition">
+      <div id="statAbsentCard" class="bg-white rounded-2xl border border-rose-200 p-4 transition shadow-sm">
         <p class="text-xs text-rose-700 font-bold">غائب</p>
         <p id="statAbsent" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
         <p id="statAbsentHint" class="hidden text-[11px] text-rose-500 mt-1">اضغط لعرض الأسماء والمعلم</p>
       </div>
-      <div id="statLateCard" class="bg-white rounded-2xl border border-amber-200 p-4 transition">
+      <div id="statLateCard" class="bg-white rounded-2xl border border-amber-200 p-4 transition shadow-sm">
         <p class="text-xs text-amber-700 font-bold">متأخر / مستأذن</p>
         <p id="statLate" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
         <p id="statLateHint" class="hidden text-[11px] text-amber-600 mt-1">اضغط لعرض الأسماء والمعلم</p>
@@ -354,12 +390,19 @@
         </div>
       </div>
     </section>
+
+    <footer class="pt-2 pb-1 text-center">
+      <p class="text-[11px] text-slate-500">
+        لا يسمح بتداول هذا التطبيق خارج مدرسة الجسرة الابتدائية للبنين
+      </p>
+    </footer>
   </main>
 
   <!-- نافذة تفاصيل الغائبين والمتأخرين (للإدارة) -->
-  <div id="exceptionsModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+  <div id="exceptionsModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-50 items-center justify-center p-4">
+    <div class="dialog-card bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-r from-rose-500 via-amber-500 to-slate-900"></div>
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/70">
         <div>
           <h3 id="exceptionsModalTitle" class="font-extrabold text-slate-900 text-base"></h3>
           <p id="exceptionsModalMeta" class="text-xs text-slate-500 mt-0.5"></p>
@@ -393,35 +436,41 @@
   </div>
 
   <!-- نافذة تعديل طالب -->
-  <div id="editModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
-      <h3 class="font-extrabold text-slate-900">تعديل بيانات الطالب</h3>
-      <form id="editStudentForm" class="space-y-3">
-        <input type="hidden" id="editStudentId" />
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">اسم الطالب</label>
-          <input type="text" id="editStudentName" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">الفرقة</label>
-          <select id="editStudentClass" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="cancelEditBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">حفظ التعديلات</button>
-        </div>
-      </form>
+  <div id="editModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-50 items-center justify-center p-4">
+    <div class="dialog-card bg-white rounded-3xl max-w-md w-full overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-r from-emerald-600 to-teal-500"></div>
+      <div class="p-5 space-y-4">
+        <h3 class="font-extrabold text-slate-900">تعديل بيانات الطالب</h3>
+        <form id="editStudentForm" class="space-y-3">
+          <input type="hidden" id="editStudentId" />
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">اسم الطالب</label>
+            <input type="text" id="editStudentName" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">الفرقة</label>
+            <select id="editStudentClass" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cancelEditBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold border border-slate-300">إلغاء</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">حفظ التعديلات</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
   <!-- نافذة تأكيد الاستعادة -->
-  <div id="confirmResetModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl text-center">
-      <h3 class="font-extrabold text-slate-900">تأكيد استعادة الكشف الرسمي</h3>
-      <p class="text-xs text-slate-600">سيتم استبدال قائمة الطلاب الحالية بالكشف الرسمي (211 طالباً).</p>
-      <div class="flex justify-center gap-2">
-        <button id="confirmResetNoBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">تراجع</button>
-        <button id="confirmResetYesBtn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">نعم، استعادة</button>
+  <div id="confirmResetModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-50 items-center justify-center p-4">
+    <div class="dialog-card bg-white rounded-3xl max-w-sm w-full overflow-hidden text-center">
+      <div class="h-1.5 w-full bg-gradient-to-r from-rose-600 to-amber-500"></div>
+      <div class="p-5 space-y-4">
+        <h3 class="font-extrabold text-slate-900">تأكيد استعادة الكشف الرسمي</h3>
+        <p class="text-xs text-slate-600">سيتم استبدال قائمة الطلاب الحالية بالكشف الرسمي (211 طالباً).</p>
+        <div class="flex justify-center gap-2">
+          <button id="confirmResetNoBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold border border-slate-300">تراجع</button>
+          <button id="confirmResetYesBtn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">نعم، استعادة</button>
+        </div>
       </div>
     </div>
   </div>
@@ -897,19 +946,10 @@
         const rate = daysCount > 0 ? ((absent / daysCount) * 100) : 0;
         sumAbsent += absent;
         sumLate += late;
-        return {
-          name: s.name,
-          cls: s.cls,
-          daysCount,
-          present,
-          absent,
-          late,
-          rate
-        };
+        return { name: s.name, cls: s.cls, daysCount, present, absent, late, rate };
       });
 
       state.monthlyRows = rows;
-
       const totalStudentDays = roster.length * daysCount;
       const avgRate = totalStudentDays > 0 ? ((sumAbsent / totalStudentDays) * 100).toFixed(1) : '0.0';
 
@@ -1063,7 +1103,9 @@
       const navMon = document.getElementById('navMonthly');
       const navMng = document.getElementById('navManage');
       const isAdmin = state.role === 'admin';
-      const activeCls = 'ext-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-900 text-white border-emerald-400 ring-2 ring-emerald-200';
+      const activeCls = isAdmin
+        ? 'ext-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-amber-200 border-amber-500 ring-2 ring-amber-200'
+        : 'ext-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-900 text-white border-emerald-400 ring-2 ring-emerald-200';
       const idleCls = 'ext-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border-slate-300';
 
       navAtt.className = state.activeTab === 'attendance' ? activeCls : idleCls;
@@ -1083,10 +1125,12 @@
 
       if (isAdmin) {
         pill.textContent = 'إدارة المدرسة (صلاحية كاملة)';
+        pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-amber-200 border border-amber-500';
         adminFilterWrap.classList.remove('hidden');
         adminFilterWrap.classList.add('flex');
       } else {
         pill.textContent = `معلم الفرقة ${state.teacherClass}${state.teacherName ? ' — ' + state.teacherName : ''}`;
+        pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300';
         adminFilterWrap.classList.add('hidden');
         adminFilterWrap.classList.remove('flex');
         state.activeTab = 'attendance';
@@ -1197,19 +1241,36 @@
       }
     });
 
-    document.getElementById('tabTeacher').addEventListener('click', () => {
-      document.getElementById('teacherLoginForm').classList.remove('hidden');
-      document.getElementById('adminLoginForm').classList.add('hidden');
-      document.getElementById('tabTeacher').className = 'py-2 rounded-lg text-sm font-bold bg-white text-emerald-900 shadow-sm ring-1 ring-emerald-200';
-      document.getElementById('tabAdmin').className = 'py-2 rounded-lg text-sm font-bold text-slate-600';
-    });
+    function applyLoginRoleTheme(mode) {
+      const isAdmin = mode === 'admin';
+      const bar = document.getElementById('loginAccentBar');
+      const icon = document.getElementById('loginBadgeIcon');
+      const sub = document.getElementById('loginSubtitle');
+      const tabTeacher = document.getElementById('tabTeacher');
+      const tabAdmin = document.getElementById('tabAdmin');
 
-    document.getElementById('tabAdmin').addEventListener('click', () => {
-      document.getElementById('adminLoginForm').classList.remove('hidden');
-      document.getElementById('teacherLoginForm').classList.add('hidden');
-      document.getElementById('tabAdmin').className = 'py-2 rounded-lg text-sm font-bold bg-white text-emerald-900 shadow-sm ring-1 ring-emerald-200';
-      document.getElementById('tabTeacher').className = 'py-2 rounded-lg text-sm font-bold text-slate-600';
-    });
+      document.getElementById('teacherLoginForm').classList.toggle('hidden', isAdmin);
+      document.getElementById('adminLoginForm').classList.toggle('hidden', !isAdmin);
+
+      if (isAdmin) {
+        tabAdmin.className = 'role-tab-admin-active py-2.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-1.5 transition';
+        tabTeacher.className = 'py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+        bar.className = 'h-1.5 w-full rounded-full bg-gradient-to-r from-slate-900 via-slate-700 to-amber-500 transition-all duration-300';
+        icon.className = 'w-14 h-14 mx-auto rounded-2xl bg-slate-900 text-amber-300 border border-amber-400/60 flex items-center justify-center text-2xl transition-all duration-300';
+        icon.innerHTML = '<i class="fa-solid fa-shield-halved"></i>';
+        sub.textContent = 'مفتاح إدارة المدرسة: متابعة شاملة وإحصاءات شهرية';
+      } else {
+        tabTeacher.className = 'role-tab-teacher-active py-2.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-1.5 transition';
+        tabAdmin.className = 'py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+        bar.className = 'h-1.5 w-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-500 transition-all duration-300';
+        icon.className = 'w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-2xl transition-all duration-300';
+        icon.innerHTML = '<i class="fa-solid fa-chalkboard-user"></i>';
+        sub.textContent = 'مفتاح المعلم: تسجيل حضور الشعبة المحددة';
+      }
+    }
+
+    document.getElementById('tabTeacher').addEventListener('click', () => applyLoginRoleTheme('teacher'));
+    document.getElementById('tabAdmin').addEventListener('click', () => applyLoginRoleTheme('admin'));
 
     document.getElementById('teacherLoginForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1238,6 +1299,7 @@
       document.getElementById('appScreen').classList.add('hidden');
       document.getElementById('logoutBtn').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
+      applyLoginRoleTheme('teacher');
     });
 
     const attBody = document.getElementById('attendanceTableBody');
