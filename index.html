@@ -14,10 +14,8 @@
       --brand-primary: #064e3b;
       --brand-secondary: #047857;
       --admin-accent: #0f172a;
-      --gold-accent: #d97706;
+      --supervisor-accent: #1d4ed8;
       --surface-bg: #f1f5f9;
-      --surface-card: #ffffff;
-      --surface-border: #cbd5e1;
       --ext-refresh-bg: #eff6ff;
       --ext-refresh-text: #1e3a8a;
       --ext-refresh-border: #93c5fd;
@@ -69,9 +67,7 @@
       border-color: #6366f1;
     }
 
-    .ext-btn-csv:hover {
-      background-color: var(--ext-csv-hover);
-    }
+    .ext-btn-csv:hover { background-color: var(--ext-csv-hover); }
 
     .ext-btn-wa {
       background-color: var(--ext-wa-bg);
@@ -79,9 +75,7 @@
       border-color: #86efac;
     }
 
-    .ext-btn-wa:hover {
-      background-color: var(--ext-wa-hover);
-    }
+    .ext-btn-wa:hover { background-color: var(--ext-wa-hover); }
 
     .ext-btn-logout {
       background-color: var(--ext-logout-bg);
@@ -89,15 +83,20 @@
       border-color: #fda4af;
     }
 
-    .ext-btn-logout:hover {
-      background-color: var(--ext-logout-hover);
-    }
+    .ext-btn-logout:hover { background-color: var(--ext-logout-hover); }
 
     .role-tab-teacher-active {
       background: linear-gradient(135deg, #065f46, #047857);
       color: #ffffff;
       box-shadow: 0 6px 16px -4px rgba(4, 120, 87, 0.45);
       border: 1px solid #34d399;
+    }
+
+    .role-tab-supervisor-active {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #eff6ff;
+      box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.45);
+      border: 1px solid #93c5fd;
     }
 
     .role-tab-admin-active {
@@ -144,18 +143,22 @@
           <i class="fa-solid fa-chalkboard-user"></i>
         </div>
         <h2 class="text-xl font-extrabold text-slate-900">تسجيل الدخول</h2>
-        <p id="loginSubtitle" class="text-xs text-slate-500">مفتاح المعلم: تسجيل حضور الشعبة المحددة</p>
+        <p id="loginSubtitle" class="text-xs text-slate-500">مفتاح المعلم: تسجيل غياب الشعبة المحددة فقط</p>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
-        <button type="button" id="tabTeacher" class="role-tab-teacher-active py-2.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-1.5 transition">
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+        <button type="button" id="tabTeacher" class="role-tab-teacher-active py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 transition">
           <i class="fa-solid fa-user-pen"></i> معلم صف
         </button>
-        <button type="button" id="tabAdmin" class="py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
-          <i class="fa-solid fa-shield-halved"></i> إدارة المدرسة
+        <button type="button" id="tabSupervisor" class="py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1 transition">
+          <i class="fa-solid fa-user-check"></i> المشرفون
+        </button>
+        <button type="button" id="tabAdmin" class="py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1 transition">
+          <i class="fa-solid fa-shield-halved"></i> الإدارة
         </button>
       </div>
 
+      <!-- دخول معلم الصف -->
       <form id="teacherLoginForm" class="space-y-4">
         <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-3">
           <div>
@@ -163,8 +166,11 @@
             <select id="teacherClassSelect" class="w-full rounded-xl border border-emerald-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-emerald-950 mb-1.5">اسم المعلم (اختياري)</label>
-            <input type="text" id="teacherNameInput" placeholder="مثال: أ. محمد حسن" class="w-full rounded-xl border border-emerald-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <label class="block text-xs font-bold text-emerald-950 mb-1.5">اسم المعلم (الاسم الأول على الأقل)</label>
+            <input type="text" id="teacherNameInput" required placeholder="مثال: محمد" class="w-full rounded-xl border border-emerald-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <p id="teacherNameError" class="hidden text-xs text-rose-600 font-bold mt-1">
+              <i class="fa-solid fa-circle-exclamation ml-1"></i> يرجى كتابة الاسم الأول للمعلم على الأقل
+            </p>
           </div>
         </div>
         <button type="submit" class="ext-btn w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-500 font-extrabold text-sm">
@@ -172,12 +178,34 @@
         </button>
       </form>
 
+      <!-- دخول المشرفين -->
+      <form id="supervisorLoginForm" class="space-y-4 hidden">
+        <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2">
+          <label class="block text-xs font-bold text-blue-950 mb-1">اسم المشرف (اختياري للتوثيق)</label>
+          <input type="text" id="supervisorNameInput" placeholder="مثال: أ. خالد" class="w-full rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <label class="block text-xs font-bold text-blue-950 mb-1">رمز مرور المشرفين (PIN)</label>
+          <div class="relative">
+            <i class="fa-solid fa-key absolute right-3.5 top-3 text-blue-600"></i>
+            <input type="password" id="supervisorPinInput" inputmode="numeric" placeholder="أدخل رمز المشرفين" class="w-full pr-10 pl-4 py-2.5 bg-white border border-blue-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <p id="supervisorPinError" class="hidden text-xs text-rose-600 font-bold mt-1">
+            <i class="fa-solid fa-circle-exclamation ml-1"></i> رمز مرور المشرفين غير صحيح
+          </p>
+        </div>
+        <button type="submit" class="ext-btn w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white border-blue-400 font-extrabold text-sm">
+          <i class="fa-solid fa-user-check ml-1.5"></i> دخول المشرفين
+        </button>
+      </form>
+
+      <!-- دخول إدارة المدرسة -->
       <form id="adminLoginForm" class="space-y-4 hidden">
         <div class="p-3 rounded-2xl bg-slate-900/[0.04] border border-amber-300/80 space-y-2">
+          <label class="block text-xs font-bold text-slate-900 mb-1">اسم الإداري (اختياري للتوثيق)</label>
+          <input type="text" id="adminNameInput" placeholder="مثال: مدير المدرسة" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
           <label class="block text-xs font-bold text-slate-900 mb-1">رمز المرور الإداري (PIN)</label>
           <div class="relative">
             <i class="fa-solid fa-key absolute right-3.5 top-3 text-amber-600"></i>
-            <input type="password" id="adminPinInput" inputmode="numeric" placeholder="أدخل رمز المرور" class="w-full pr-10 pl-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <input type="password" id="adminPinInput" placeholder="أدخل رمز الإدارة" class="w-full pr-10 pl-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
           <p id="adminPinError" class="hidden text-xs text-rose-600 font-bold mt-1">
             <i class="fa-solid fa-circle-exclamation ml-1"></i> رمز المرور غير صحيح
@@ -234,12 +262,12 @@
       <div id="statAbsentCard" class="bg-white rounded-2xl border border-rose-200 p-4 transition shadow-sm">
         <p class="text-xs text-rose-700 font-bold">غائب</p>
         <p id="statAbsent" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
-        <p id="statAbsentHint" class="hidden text-[11px] text-rose-500 mt-1">اضغط لعرض الأسماء والمعلم</p>
+        <p id="statAbsentHint" class="hidden text-[11px] text-rose-500 mt-1">اضغط لعرض الأسماء والسجل</p>
       </div>
       <div id="statLateCard" class="bg-white rounded-2xl border border-amber-200 p-4 transition shadow-sm">
         <p class="text-xs text-amber-700 font-bold">متأخر / مستأذن</p>
         <p id="statLate" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
-        <p id="statLateHint" class="hidden text-[11px] text-amber-600 mt-1">اضغط لعرض الأسماء والمعلم</p>
+        <p id="statLateHint" class="hidden text-[11px] text-amber-600 mt-1">اضغط لعرض الأسماء والسجل</p>
       </div>
     </section>
 
@@ -248,7 +276,7 @@
         كشف الحضور والغياب
       </button>
       <button id="navMonthly" class="ext-btn hidden px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border-slate-300">
-        الإحصاء الشهري (الإدارة فقط)
+        الإحصاء الشهري (الإدارة والمشرفون)
       </button>
       <button id="navManage" class="ext-btn hidden px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border-slate-300">
         إدارة الطلبة والفرق (الإدارة فقط)
@@ -279,7 +307,7 @@
       </div>
     </section>
 
-    <!-- قسم الإحصاء الشهري (للإدارة فقط) -->
+    <!-- قسم الإحصاء الشهري (للإدارة والمشرفين) -->
     <section id="monthlySection" class="hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-end justify-between gap-3 shadow-sm">
         <div class="flex flex-wrap items-center gap-3">
@@ -398,10 +426,10 @@
     </footer>
   </main>
 
-  <!-- نافذة تفاصيل الغائبين والمتأخرين (للإدارة) -->
+  <!-- نافذة تفاصيل الغائبين والمتأخرين وسجل التعديلات -->
   <div id="exceptionsModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-50 items-center justify-center p-4">
-    <div class="dialog-card bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="h-1.5 w-full bg-gradient-to-r from-rose-500 via-amber-500 to-slate-900"></div>
+    <div class="dialog-card bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-r from-rose-500 via-amber-500 to-blue-600"></div>
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/70">
         <div>
           <h3 id="exceptionsModalTitle" class="font-extrabold text-slate-900 text-base"></h3>
@@ -417,7 +445,7 @@
         </div>
       </div>
 
-      <div class="overflow-y-auto p-4">
+      <div class="overflow-y-auto p-4 space-y-4">
         <table class="w-full text-right text-sm">
           <thead class="bg-slate-50 text-slate-600 text-xs">
             <tr>
@@ -425,12 +453,17 @@
               <th class="py-2.5 px-3">اسم الطالب</th>
               <th class="py-2.5 px-3">الفرقة</th>
               <th class="py-2.5 px-3">الحالة</th>
-              <th class="py-2.5 px-3">معلم الصف المسجّل</th>
+              <th class="py-2.5 px-3">آخر مسجِّل</th>
               <th class="py-2.5 px-3">ملاحظة</th>
             </tr>
           </thead>
           <tbody id="exceptionsModalBody" class="divide-y divide-slate-100"></tbody>
         </table>
+
+        <div class="border-t border-slate-200 pt-3">
+          <h4 class="text-xs font-extrabold text-slate-700 mb-2">سجل تغييرات الغياب والتأخير والاستئذان (تدقيق المشرفين والإدارة)</h4>
+          <div id="auditLogList" class="space-y-1.5 text-xs text-slate-600 max-h-44 overflow-y-auto bg-slate-50 rounded-xl p-3 border border-slate-200"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -482,7 +515,8 @@
     import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
     import { getFirestore, doc, setDoc, getDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-    const ADMIN_PIN = '1024';
+    const ADMIN_PIN = 'j1024';
+    const SUPERVISOR_PIN = '1024';
     const CLASSES = ["1ب1", "2ب1", "3ب1", "4ب1", "4ب2", "5ب1", "5ب2", "6ب1", "6ب2"];
     const RAW_INITIAL_STUDENTS = [
       {"id": "stu_1", "name": "ابراهيم مشعل ابراهيم الحسن", "cls": "1ب1"},
@@ -721,8 +755,8 @@
 
     const todayStr = new Date().toISOString().split('T')[0];
     const currentMonthStr = todayStr.slice(0, 7);
-    const STORAGE_ROSTER_KEY = 'aljasra_hader_roster_2026_v3';
-    const STORAGE_ATT_KEY = 'aljasra_hader_attendance_2026_v3';
+    const STORAGE_ROSTER_KEY = 'aljasra_hader_roster_2026_v4';
+    const STORAGE_ATT_KEY = 'aljasra_hader_attendance_2026_v4';
 
     function buildInitialStudents() {
       return INITIAL_STUDENTS.map(s => ({ ...s }));
@@ -747,9 +781,10 @@
     }
 
     const state = {
-      role: null,
+      role: null, // 'teacher' | 'supervisor' | 'admin'
       teacherClass: CLASSES[0] || '1ب1',
       teacherName: '',
+      staffName: '',
       date: todayStr,
       month: currentMonthStr,
       students: [],
@@ -762,10 +797,18 @@
       unsubAtt: null
     };
 
+    function isAdmin() { return state.role === 'admin'; }
+    function isSupervisor() { return state.role === 'supervisor'; }
+    function isStaffViewer() { return state.role === 'admin' || state.role === 'supervisor'; }
+
     function getCurrentRecorderName() {
-      if (state.role === 'admin') return 'إدارة المدرسة';
-      const clsLabel = `معلم ${state.teacherClass}`;
-      return state.teacherName ? `${state.teacherName} (${clsLabel})` : clsLabel;
+      if (state.role === 'admin') {
+        return state.staffName ? `إدارة المدرسة — ${state.staffName}` : 'إدارة المدرسة';
+      }
+      if (state.role === 'supervisor') {
+        return state.staffName ? `مشرف — ${state.staffName}` : 'المشرفون';
+      }
+      return `معلم ${state.teacherClass} — ${state.teacherName}`;
     }
 
     function getDayRecordByStudent(dateStr, student) {
@@ -775,8 +818,25 @@
       return {
         status: rec?.status || 'present',
         note: rec?.note || '',
-        recordedBy: rec?.recordedBy || '—'
+        recordedBy: rec?.recordedBy || '—',
+        history: Array.isArray(rec?.history) ? rec.history : []
       };
+    }
+
+    function appendHistoryEntry(prevRec, student, newStatus, actionType, noteText) {
+      const history = Array.isArray(prevRec.history) ? [...prevRec.history] : [];
+      history.unshift({
+        studentName: student.name,
+        cls: student.cls,
+        fromStatus: prevRec.status || 'present',
+        toStatus: newStatus,
+        actionType,
+        by: getCurrentRecorderName(),
+        role: state.role,
+        note: noteText || '',
+        at: new Date().toISOString()
+      });
+      return history.slice(0, 30);
     }
 
     function loadLocalRoster() {
@@ -864,6 +924,7 @@
     }
 
     async function saveRosterToCloud() {
+      if (!isAdmin()) return;
       state.students = deduplicateRoster(state.students);
       localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(state.students));
       if (!state.db) return;
@@ -901,7 +962,7 @@
     }
 
     async function computeMonthlyStats() {
-      if (state.role !== 'admin') return;
+      if (!isStaffViewer()) return;
       const monthStr = document.getElementById('monthlyMonthInput').value || currentMonthStr;
       state.month = monthStr;
       const dates = getMonthDates(monthStr);
@@ -1021,6 +1082,7 @@
       const list = getVisibleStudents();
       renderStats(list);
       const tbody = document.getElementById('attendanceTableBody');
+      const teacherOnly = state.role === 'teacher';
 
       tbody.innerHTML = list.map((s, i) => {
         const rec = getDayRecordByStudent(state.date, s);
@@ -1031,6 +1093,13 @@
             st === target ? activeCls : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
           }`;
 
+        const extraButtons = teacherOnly
+          ? ''
+          : `
+            <button type="button" data-status="late" class="${btnCls('late', 'bg-amber-500 text-white border-amber-500')}">متأخر</button>
+            <button type="button" data-status="excused" class="${btnCls('excused', 'bg-sky-600 text-white border-sky-600')}">مستأذن</button>
+          `;
+
         return `
           <tr data-key="${key}">
             <td class="py-2.5 px-4 text-xs text-slate-500">${i + 1}</td>
@@ -1040,8 +1109,7 @@
               <div class="flex flex-wrap gap-1.5">
                 <button type="button" data-status="present" class="${btnCls('present', 'bg-emerald-600 text-white border-emerald-600')}">حاضر</button>
                 <button type="button" data-status="absent" class="${btnCls('absent', 'bg-rose-600 text-white border-rose-600')}">غائب</button>
-                <button type="button" data-status="late" class="${btnCls('late', 'bg-amber-500 text-white border-amber-500')}">متأخر</button>
-                <button type="button" data-status="excused" class="${btnCls('excused', 'bg-sky-600 text-white border-sky-600')}">مستأذن</button>
+                ${extraButtons}
               </div>
             </td>
             <td class="py-2.5 px-4">
@@ -1053,7 +1121,7 @@
     }
 
     function renderManageScreen() {
-      if (state.role !== 'admin') return;
+      if (!isAdmin()) return;
       const clsFilter = document.getElementById('manageClassFilter').value;
       const q = (document.getElementById('manageSearchInput').value || '').trim();
       let list = deduplicateRoster(state.students);
@@ -1075,7 +1143,7 @@
 
       tbody.querySelectorAll('.edit-student-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+          if (!isAdmin()) { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
           const s = state.students.find(x => x.id === btn.dataset.editId);
           if (!s) return;
           document.getElementById('editStudentId').value = s.id;
@@ -1089,7 +1157,7 @@
 
       tbody.querySelectorAll('.del-student-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+          if (!isAdmin()) { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
           state.students = state.students.filter(s => s.id !== btn.dataset.delId);
           saveRosterToCloud();
           renderAll();
@@ -1102,15 +1170,19 @@
       const navAtt = document.getElementById('navAttendance');
       const navMon = document.getElementById('navMonthly');
       const navMng = document.getElementById('navManage');
-      const isAdmin = state.role === 'admin';
-      const activeCls = isAdmin
-        ? 'ext-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-amber-200 border-amber-500 ring-2 ring-amber-200'
-        : 'ext-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-900 text-white border-emerald-400 ring-2 ring-emerald-200';
+      const staffView = isStaffViewer();
+      const adminOnly = isAdmin();
+
+      const activeCls = isSupervisor()
+        ? 'ext-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-800 text-blue-50 border-blue-300 ring-2 ring-blue-200'
+        : isAdmin()
+          ? 'ext-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-amber-200 border-amber-500 ring-2 ring-amber-200'
+          : 'ext-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-900 text-white border-emerald-400 ring-2 ring-emerald-200';
       const idleCls = 'ext-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border-slate-300';
 
       navAtt.className = state.activeTab === 'attendance' ? activeCls : idleCls;
-      navMon.className = `${isAdmin ? '' : 'hidden '} ${state.activeTab === 'monthly' ? activeCls : idleCls}`.trim();
-      navMng.className = `${isAdmin ? '' : 'hidden '} ${state.activeTab === 'manage' ? activeCls : idleCls}`.trim();
+      navMon.className = `${staffView ? '' : 'hidden '} ${state.activeTab === 'monthly' ? activeCls : idleCls}`.trim();
+      navMng.className = `${adminOnly ? '' : 'hidden '} ${state.activeTab === 'manage' ? activeCls : idleCls}`.trim();
     }
 
     function renderAll() {
@@ -1121,15 +1193,22 @@
 
       const pill = document.getElementById('rolePill');
       const adminFilterWrap = document.getElementById('adminClassFilterWrap');
-      const isAdmin = state.role === 'admin';
+      const staffView = isStaffViewer();
+      const adminOnly = isAdmin();
 
-      if (isAdmin) {
-        pill.textContent = 'إدارة المدرسة (صلاحية كاملة)';
+      if (adminOnly) {
+        pill.textContent = state.staffName ? `إدارة المدرسة — ${state.staffName}` : 'إدارة المدرسة (صلاحية كاملة)';
         pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-amber-200 border border-amber-500';
         adminFilterWrap.classList.remove('hidden');
         adminFilterWrap.classList.add('flex');
+      } else if (isSupervisor()) {
+        pill.textContent = state.staffName ? `المشرفون — ${state.staffName}` : 'المشرفون (متابعة وإحصاء)';
+        pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-blue-100 text-blue-900 border border-blue-300';
+        adminFilterWrap.classList.remove('hidden');
+        adminFilterWrap.classList.add('flex');
+        if (state.activeTab === 'manage') state.activeTab = 'attendance';
       } else {
-        pill.textContent = `معلم الفرقة ${state.teacherClass}${state.teacherName ? ' — ' + state.teacherName : ''}`;
+        pill.textContent = `معلم الفرقة ${state.teacherClass} — ${state.teacherName}`;
         pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300';
         adminFilterWrap.classList.add('hidden');
         adminFilterWrap.classList.remove('flex');
@@ -1140,36 +1219,40 @@
 
       ['statAbsentCard', 'statLateCard'].forEach(id => {
         const card = document.getElementById(id);
-        card.classList.toggle('cursor-pointer', isAdmin);
-        card.classList.toggle('hover:ring-2', isAdmin);
-        card.classList.toggle('hover:ring-rose-200', isAdmin && id === 'statAbsentCard');
-        card.classList.toggle('hover:ring-amber-200', isAdmin && id === 'statLateCard');
+        card.classList.toggle('cursor-pointer', staffView);
+        card.classList.toggle('hover:ring-2', staffView);
+        card.classList.toggle('hover:ring-rose-200', staffView && id === 'statAbsentCard');
+        card.classList.toggle('hover:ring-amber-200', staffView && id === 'statLateCard');
       });
-      document.getElementById('statAbsentHint').classList.toggle('hidden', !isAdmin);
-      document.getElementById('statLateHint').classList.toggle('hidden', !isAdmin);
+      document.getElementById('statAbsentHint').classList.toggle('hidden', !staffView);
+      document.getElementById('statLateHint').classList.toggle('hidden', !staffView);
 
-      const isMonthly = isAdmin && state.activeTab === 'monthly';
-      const isManage = isAdmin && state.activeTab === 'manage';
+      const isMonthly = staffView && state.activeTab === 'monthly';
+      const isManage = adminOnly && state.activeTab === 'manage';
       document.getElementById('attendanceSection').classList.toggle('hidden', isMonthly || isManage);
       document.getElementById('monthlySection').classList.toggle('hidden', !isMonthly);
       document.getElementById('manageSection').classList.toggle('hidden', !isManage);
 
       renderAttendanceTable();
-      if (isAdmin) {
-        renderManageScreen();
-        if (isMonthly) computeMonthlyStats();
-      }
+      if (adminOnly) renderManageScreen();
+      if (isMonthly) computeMonthlyStats();
     }
 
     let lastExceptionsText = '';
 
     function openExceptionsModal(mode) {
-      if (state.role !== 'admin') return;
+      if (!isStaffViewer()) return;
       const list = getVisibleStudents();
       const rows = [];
+      const auditEntries = [];
 
       for (const s of list) {
         const rec = getDayRecordByStudent(state.date, s);
+        for (const h of rec.history) {
+          if (mode === 'absent' ? (h.toStatus === 'absent' || h.fromStatus === 'absent') : (h.toStatus === 'late' || h.toStatus === 'excused' || h.fromStatus === 'late' || h.fromStatus === 'excused')) {
+            auditEntries.push(h);
+          }
+        }
         const match = mode === 'absent'
           ? rec.status === 'absent'
           : (rec.status === 'late' || rec.status === 'excused');
@@ -1183,6 +1266,8 @@
           });
         }
       }
+
+      auditEntries.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
 
       const title = mode === 'absent'
         ? `قائمة الطلاب الغائبين (${rows.length})`
@@ -1203,6 +1288,14 @@
             </tr>
           `).join('')
         : `<tr><td colspan="6" class="py-6 text-center text-xs text-slate-500">لا توجد حالات مسجلة في هذا التصنيف.</td></tr>`;
+
+      const logEl = document.getElementById('auditLogList');
+      logEl.innerHTML = auditEntries.length
+        ? auditEntries.slice(0, 40).map(h => {
+            const timeStr = h.at ? new Date(h.at).toLocaleTimeString('ar-BH', { hour: '2-digit', minute: '2-digit' }) : '';
+            return `<div>• <b>${h.studentName}</b> (${h.cls}): ${STATUS_LABELS[h.fromStatus] || h.fromStatus} ← ${STATUS_LABELS[h.toStatus] || h.toStatus} بواسطة <b>${h.by}</b> ${timeStr ? `<span class="text-slate-400">(${timeStr})</span>` : ''}</div>`;
+          }).join('')
+        : '<div class="text-slate-400">لا توجد سجلات تعديل محفوظة لهذا التصنيف.</div>';
 
       lastExceptionsText = [
         title,
@@ -1242,41 +1335,73 @@
     });
 
     function applyLoginRoleTheme(mode) {
-      const isAdmin = mode === 'admin';
       const bar = document.getElementById('loginAccentBar');
       const icon = document.getElementById('loginBadgeIcon');
       const sub = document.getElementById('loginSubtitle');
       const tabTeacher = document.getElementById('tabTeacher');
+      const tabSupervisor = document.getElementById('tabSupervisor');
       const tabAdmin = document.getElementById('tabAdmin');
 
-      document.getElementById('teacherLoginForm').classList.toggle('hidden', isAdmin);
-      document.getElementById('adminLoginForm').classList.toggle('hidden', !isAdmin);
+      document.getElementById('teacherLoginForm').classList.toggle('hidden', mode !== 'teacher');
+      document.getElementById('supervisorLoginForm').classList.toggle('hidden', mode !== 'supervisor');
+      document.getElementById('adminLoginForm').classList.toggle('hidden', mode !== 'admin');
 
-      if (isAdmin) {
-        tabAdmin.className = 'role-tab-admin-active py-2.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-1.5 transition';
-        tabTeacher.className = 'py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+      const idleTab = 'py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1 transition';
+      tabTeacher.className = mode === 'teacher' ? 'role-tab-teacher-active py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 transition' : idleTab;
+      tabSupervisor.className = mode === 'supervisor' ? 'role-tab-supervisor-active py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 transition' : idleTab;
+      tabAdmin.className = mode === 'admin' ? 'role-tab-admin-active py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 transition' : idleTab;
+
+      if (mode === 'admin') {
         bar.className = 'h-1.5 w-full rounded-full bg-gradient-to-r from-slate-900 via-slate-700 to-amber-500 transition-all duration-300';
         icon.className = 'w-14 h-14 mx-auto rounded-2xl bg-slate-900 text-amber-300 border border-amber-400/60 flex items-center justify-center text-2xl transition-all duration-300';
         icon.innerHTML = '<i class="fa-solid fa-shield-halved"></i>';
-        sub.textContent = 'مفتاح إدارة المدرسة: متابعة شاملة وإحصاءات شهرية';
+        sub.textContent = 'مفتاح إدارة المدرسة: صلاحية كاملة وإدارة الكشوف';
+      } else if (mode === 'supervisor') {
+        bar.className = 'h-1.5 w-full rounded-full bg-gradient-to-r from-blue-700 to-sky-500 transition-all duration-300';
+        icon.className = 'w-14 h-14 mx-auto rounded-2xl bg-blue-100 text-blue-800 border border-blue-200 flex items-center justify-center text-2xl transition-all duration-300';
+        icon.innerHTML = '<i class="fa-solid fa-user-check"></i>';
+        sub.textContent = 'مفتاح المشرفين: متابعة وإحصاءات دون تعديل الكشوف';
       } else {
-        tabTeacher.className = 'role-tab-teacher-active py-2.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-1.5 transition';
-        tabAdmin.className = 'py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
         bar.className = 'h-1.5 w-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-500 transition-all duration-300';
         icon.className = 'w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-2xl transition-all duration-300';
         icon.innerHTML = '<i class="fa-solid fa-chalkboard-user"></i>';
-        sub.textContent = 'مفتاح المعلم: تسجيل حضور الشعبة المحددة';
+        sub.textContent = 'مفتاح المعلم: تسجيل غياب الشعبة المحددة فقط';
       }
     }
 
     document.getElementById('tabTeacher').addEventListener('click', () => applyLoginRoleTheme('teacher'));
+    document.getElementById('tabSupervisor').addEventListener('click', () => applyLoginRoleTheme('supervisor'));
     document.getElementById('tabAdmin').addEventListener('click', () => applyLoginRoleTheme('admin'));
 
     document.getElementById('teacherLoginForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      const nameInput = document.getElementById('teacherNameInput');
+      const err = document.getElementById('teacherNameError');
+      const firstName = nameInput.value.trim().split(/\s+/)[0] || '';
+      if (!firstName) {
+        err.classList.remove('hidden');
+        nameInput.focus();
+        return;
+      }
+      err.classList.add('hidden');
       state.role = 'teacher';
       state.teacherClass = document.getElementById('teacherClassSelect').value;
-      state.teacherName = document.getElementById('teacherNameInput').value.trim();
+      state.teacherName = nameInput.value.trim();
+      state.staffName = '';
+      renderAll();
+    });
+
+    document.getElementById('supervisorLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pin = document.getElementById('supervisorPinInput').value.trim();
+      const err = document.getElementById('supervisorPinError');
+      if (pin !== SUPERVISOR_PIN) {
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      state.role = 'supervisor';
+      state.staffName = document.getElementById('supervisorNameInput').value.trim();
       renderAll();
     });
 
@@ -1290,12 +1415,15 @@
       }
       err.classList.add('hidden');
       state.role = 'admin';
+      state.staffName = document.getElementById('adminNameInput').value.trim();
       renderAll();
     });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
       state.role = null;
+      state.staffName = '';
       document.getElementById('adminPinInput').value = '';
+      document.getElementById('supervisorPinInput').value = '';
       document.getElementById('appScreen').classList.add('hidden');
       document.getElementById('logoutBtn').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
@@ -1313,9 +1441,16 @@
       if (!student) return;
       const status = btn.dataset.status;
 
+      if (state.role === 'teacher' && status !== 'present' && status !== 'absent') {
+        showToast('المعلم يملك صلاحية تسجيل الغياب فقط', 'error');
+        return;
+      }
+
       if (!state.attendanceByDate[state.date]) state.attendanceByDate[state.date] = {};
       const prev = getDayRecordByStudent(state.date, student);
-      if (status === 'present' && !prev.note) {
+      const history = appendHistoryEntry(prev, student, status, 'status_change', prev.note);
+
+      if (status === 'present' && !prev.note && !history.length) {
         delete state.attendanceByDate[state.date][key];
         delete state.attendanceByDate[state.date][student.id];
       } else {
@@ -1323,7 +1458,8 @@
           note: prev.note,
           status,
           recordedBy: getCurrentRecorderName(),
-          recordedAt: new Date().toISOString()
+          updatedAt: new Date().toISOString(),
+          history
         };
       }
 
@@ -1340,11 +1476,13 @@
 
       if (!state.attendanceByDate[state.date]) state.attendanceByDate[state.date] = {};
       const prev = getDayRecordByStudent(state.date, student);
+      const history = appendHistoryEntry(prev, student, prev.status, 'note_update', input.value);
       state.attendanceByDate[state.date][key] = {
         status: prev.status,
         note: input.value,
         recordedBy: getCurrentRecorderName(),
-        recordedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
+        history
       };
       saveAttendanceToCloud();
     });
@@ -1355,15 +1493,14 @@
       for (const s of list) {
         const key = getStudentRecordKey(s);
         const prev = getDayRecordByStudent(state.date, s);
-        if (!prev.note) {
-          delete state.attendanceByDate[state.date][key];
-          delete state.attendanceByDate[state.date][s.id];
-        } else {
+        if (prev.status !== 'present') {
+          const history = appendHistoryEntry(prev, s, 'present', 'bulk_present', prev.note);
           state.attendanceByDate[state.date][key] = {
             status: 'present',
             note: prev.note,
             recordedBy: getCurrentRecorderName(),
-            recordedAt: new Date().toISOString()
+            updatedAt: new Date().toISOString(),
+            history
           };
         }
       }
@@ -1383,18 +1520,18 @@
     const monthlyMonthInput = document.getElementById('monthlyMonthInput');
     monthlyMonthInput.value = state.month;
     document.getElementById('loadMonthlyBtn').addEventListener('click', async () => {
-      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      if (!isStaffViewer()) { showToast('هذا الإجراء متاح للإدارة والمشرفين فقط', 'error'); return; }
       await computeMonthlyStats();
       showToast('تم تحديث الإحصاء الشهري');
     });
     document.getElementById('monthlyClassFilter').addEventListener('change', () => {
-      if (state.role === 'admin') computeMonthlyStats();
+      if (isStaffViewer()) computeMonthlyStats();
     });
     document.getElementById('monthlySearchInput').addEventListener('input', () => {
-      if (state.role === 'admin') computeMonthlyStats();
+      if (isStaffViewer()) computeMonthlyStats();
     });
     document.getElementById('exportMonthlyCsvBtn').addEventListener('click', () => {
-      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      if (!isStaffViewer()) { showToast('هذا الإجراء متاح للإدارة والمشرفين فقط', 'error'); return; }
       const rows = [['الرقم', 'اسم الطالب', 'الفرقة', 'الشهر', 'الأيام المسجلة', 'أيام الحضور', 'أيام الغياب', 'تأخر / مستأذن', 'نسبة الغياب']];
       state.monthlyRows.forEach((r, idx) => {
         rows.push([idx + 1, r.name, r.cls, state.month, r.daysCount, r.present, r.absent, r.late, `${r.rate.toFixed(1)}%`]);
@@ -1423,20 +1560,20 @@
     });
 
     document.getElementById('navMonthly').addEventListener('click', () => {
-      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      if (!isStaffViewer()) { showToast('هذا الإجراء متاح للإدارة والمشرفين فقط', 'error'); return; }
       state.activeTab = 'monthly';
       renderAll();
     });
 
     document.getElementById('navManage').addEventListener('click', () => {
-      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      if (!isAdmin()) { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
       state.activeTab = 'manage';
       renderAll();
     });
 
     document.getElementById('addStudentForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      if (!isAdmin()) { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
       const name = document.getElementById('newStudentName').value.trim();
       const cls = document.getElementById('newStudentClass').value;
       if (!name) return;
@@ -1458,7 +1595,7 @@
 
     document.getElementById('editStudentForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      if (!isAdmin()) { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
       const id = document.getElementById('editStudentId').value;
       const name = document.getElementById('editStudentName').value.trim();
       const cls = document.getElementById('editStudentClass').value;
@@ -1478,7 +1615,7 @@
 
     const resetModal = document.getElementById('confirmResetModal');
     document.getElementById('resetRosterBtn').addEventListener('click', () => {
-      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      if (!isAdmin()) { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
       resetModal.classList.remove('hidden');
       resetModal.classList.add('flex');
     });
@@ -1489,7 +1626,7 @@
     });
 
     document.getElementById('confirmResetYesBtn').addEventListener('click', () => {
-      if (state.role !== 'admin') { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      if (!isAdmin()) { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
       state.students = buildInitialStudents();
       saveRosterToCloud();
       renderAll();
@@ -1500,7 +1637,7 @@
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       const list = getVisibleStudents();
-      const rows = [['الرقم', 'اسم الطالب', 'الفرقة', 'التاريخ', 'الحالة', 'المسجّل', 'ملاحظة']];
+      const rows = [['الرقم', 'اسم الطالب', 'الفرقة', 'التاريخ', 'الحالة', 'آخر مسجِّل', 'ملاحظة']];
       list.forEach((s, idx) => {
         const r = getDayRecordByStudent(state.date, s);
         rows.push([idx + 1, s.name, s.cls, state.date, STATUS_LABELS[r.status] || 'حاضر', r.recordedBy, r.note]);
@@ -1576,7 +1713,7 @@
     }
 
     document.getElementById('importRosterInput').addEventListener('change', async (e) => {
-      if (state.role !== 'admin') {
+      if (!isAdmin()) {
         showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error');
         e.target.value = '';
         return;
