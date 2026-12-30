@@ -210,6 +210,9 @@
           <p id="adminPinError" class="hidden text-xs text-rose-600 font-bold mt-1">
             <i class="fa-solid fa-circle-exclamation ml-1"></i> رمز المرور غير صحيح
           </p>
+          <button type="button" id="openAdminResetBtn" class="text-[11px] font-bold text-amber-800 hover:text-amber-950 underline mt-1">
+            نسيت رمز الإدارة؟ استعادة عبر البريد الإلكتروني
+          </button>
         </div>
         <button type="submit" class="ext-btn w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-200 border-amber-500/80 font-extrabold text-sm">
           <i class="fa-solid fa-lock-open ml-1.5"></i> دخول إدارة المدرسة
@@ -375,6 +378,23 @@
     </section>
 
     <section id="manageSection" class="hidden space-y-4">
+      <!-- إدارة رموز المرور (الإدارة فقط) -->
+      <div class="bg-white rounded-2xl border border-amber-200 p-4 space-y-3 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-extrabold text-slate-900 text-sm">
+            <i class="fa-solid fa-key text-amber-600 ml-1.5"></i> إدارة رموز المرور (الإدارة فقط)
+          </h3>
+          <span class="text-[11px] text-slate-500">البريد المعتمد للاستعادة: <b id="recoveryEmailLabel">—</b></span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" id="newSupervisorPinInput" placeholder="رمز المشرفين الجديد" class="rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          <input type="email" id="adminRecoveryEmailInput" placeholder="بريد استعادة الإدارة (مثال: admin@school.edu.bh)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          <button type="button" id="saveSecurityPinsBtn" class="ext-btn rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-200 border-amber-500 text-xs font-bold py-2">
+            حفظ الإعدادات الأمنية
+          </button>
+        </div>
+      </div>
+
       <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h3 class="font-extrabold text-slate-900">إضافة طالب جديد</h3>
@@ -425,6 +445,23 @@
       </p>
     </footer>
   </main>
+
+  <!-- نافذة استعادة كلمة مرور الإدارة عبر البريد الإلكتروني -->
+  <div id="adminResetModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-50 items-center justify-center p-4">
+    <div class="dialog-card bg-white rounded-3xl max-w-sm w-full overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-r from-amber-500 to-slate-900"></div>
+      <div class="p-5 space-y-4">
+        <h3 class="font-extrabold text-slate-900 text-base">استعادة رمز إدارة المدرسة</h3>
+        <p class="text-xs text-slate-600">أدخل البريد الإلكتروني المرتبط بحساب الإدارة لإرسال رابط إعادة تعيين كلمة المرور.</p>
+        <input type="email" id="resetAdminEmailInput" placeholder="admin@school.edu.bh" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+        <p id="resetAdminEmailStatus" class="hidden text-xs font-bold"></p>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="closeAdminResetModalBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold border border-slate-300">إلغاء</button>
+          <button type="button" id="sendAdminResetBtn" class="px-4 py-2 rounded-xl bg-slate-900 text-amber-200 text-xs font-bold">إرسال رابط الاستعادة</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- نافذة تفاصيل الغائبين والمتأخرين وسجل التعديلات -->
   <div id="exceptionsModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-50 items-center justify-center p-4">
@@ -512,11 +549,9 @@
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-    import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getAuth, signInAnonymously, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
     import { getFirestore, doc, setDoc, getDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-    const ADMIN_PIN = 'j1024';
-    const SUPERVISOR_PIN = '1024';
     const CLASSES = ["1ب1", "2ب1", "3ب1", "4ب1", "4ب2", "5ب1", "5ب2", "6ب1", "6ب2"];
     const RAW_INITIAL_STUDENTS = [
       {"id": "stu_1", "name": "ابراهيم مشعل ابراهيم الحسن", "cls": "1ب1"},
@@ -745,13 +780,35 @@
     };
 
     const firebaseConfig = {
-      apiKey: 'AIzaSyDemo-AlJasraAttendanceKey',
-      authDomain: 'aljasra-attendance.firebaseapp.com',
-      projectId: 'aljasra-attendance',
-      storageBucket: 'aljasra-attendance.appspot.com',
-      messagingSenderId: '000000000000',
-      appId: '1:000000000000:web:aljasraattendance'
+      apiKey: "AIzaSyD2DxfowxfUXj4QrV1_K2NjC1fKi0tEMiQ",
+      authDomain: "aljasra-attendance.firebaseapp.com",
+      projectId: "aljasra-attendance",
+      storageBucket: "aljasra-attendance.firebasestorage.app",
+      messagingSenderId: "822993581586",
+      appId: "1:822993581586:web:9368c0725cf7e1669c8acb",
+      measurementId: "G-D6WV5PL2DN"
     };
+
+    const STORAGE_SECURITY_KEY = 'aljasra_hader_security_2026_v1';
+    const DEFAULT_ADMIN_EMAIL = 'admin@aljasra.edu.bh';
+
+    function loadSecurityConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SECURITY_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            adminPin: p.adminPin || 'j1024',
+            supervisorPin: p.supervisorPin || '1024',
+            adminEmail: p.adminEmail || DEFAULT_ADMIN_EMAIL
+          };
+        }
+      } catch (_) {}
+      return { adminPin: 'j1024', supervisorPin: '1024', adminEmail: DEFAULT_ADMIN_EMAIL };
+    }
+
+    let securityConfig = loadSecurityConfig();
+    let authInstance = null;
 
     const todayStr = new Date().toISOString().split('T')[0];
     const currentMonthStr = todayStr.slice(0, 7);
@@ -781,7 +838,7 @@
     }
 
     const state = {
-      role: null, // 'teacher' | 'supervisor' | 'admin'
+      role: null,
       teacherClass: CLASSES[0] || '1ب1',
       teacherName: '',
       staffName: '',
@@ -794,7 +851,8 @@
       activeTab: 'attendance',
       db: null,
       unsubRoster: null,
-      unsubAtt: null
+      unsubAtt: null,
+      unsubSec: null
     };
 
     function isAdmin() { return state.role === 'admin'; }
@@ -878,9 +936,9 @@
     async function initFirebase() {
       try {
         const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
+        authInstance = getAuth(app);
         state.db = getFirestore(app);
-        try { await signInAnonymously(auth); } catch (_) {}
+        try { await signInAnonymously(authInstance); } catch (_) {}
         subscribeCloud();
         setSyncBadge('متصل بـ Firestore', true);
       } catch (_) {
@@ -891,6 +949,7 @@
     function subscribeCloud() {
       if (!state.db) return;
       if (state.unsubRoster) state.unsubRoster();
+      if (state.unsubSec) state.unsubSec();
 
       const rosterRef = doc(state.db, 'aljasra_hader_2026', 'roster');
       state.unsubRoster = onSnapshot(rosterRef, (snap) => {
@@ -901,6 +960,21 @@
             localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(state.students));
             renderAll();
           }
+        }
+      }, () => {});
+
+      const secRef = doc(state.db, 'aljasra_hader_2026', 'security_config');
+      state.unsubSec = onSnapshot(secRef, (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          securityConfig = {
+            adminPin: d.adminPin || securityConfig.adminPin,
+            supervisorPin: d.supervisorPin || securityConfig.supervisorPin,
+            adminEmail: d.adminEmail || securityConfig.adminEmail
+          };
+          localStorage.setItem(STORAGE_SECURITY_KEY, JSON.stringify(securityConfig));
+          const lbl = document.getElementById('recoveryEmailLabel');
+          if (lbl) lbl.textContent = securityConfig.adminEmail;
         }
       }, () => {});
 
@@ -944,7 +1018,7 @@
           date: state.date,
           records: state.attendanceByDate[state.date] || {},
           updatedAt: new Date().toISOString()
-        });
+        }, { merge: true });
       } catch (_) {}
     }
 
@@ -1395,7 +1469,7 @@
       e.preventDefault();
       const pin = document.getElementById('supervisorPinInput').value.trim();
       const err = document.getElementById('supervisorPinError');
-      if (pin !== SUPERVISOR_PIN) {
+      if (pin !== securityConfig.supervisorPin) {
         err.classList.remove('hidden');
         return;
       }
@@ -1409,7 +1483,7 @@
       e.preventDefault();
       const pin = document.getElementById('adminPinInput').value.trim();
       const err = document.getElementById('adminPinError');
-      if (pin !== ADMIN_PIN) {
+      if (pin !== securityConfig.adminPin) {
         err.classList.remove('hidden');
         return;
       }
@@ -1428,6 +1502,73 @@
       document.getElementById('logoutBtn').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
       applyLoginRoleTheme('teacher');
+    });
+
+    const lbl = document.getElementById('recoveryEmailLabel');
+    if (lbl) lbl.textContent = securityConfig.adminEmail;
+
+    document.getElementById('saveSecurityPinsBtn').addEventListener('click', async () => {
+      if (!isAdmin()) { showToast('هذا الإجراء متاح لإدارة المدرسة فقط', 'error'); return; }
+      const newSupPin = document.getElementById('newSupervisorPinInput').value.trim();
+      const newEmail = document.getElementById('adminRecoveryEmailInput').value.trim();
+
+      if (newSupPin) securityConfig.supervisorPin = newSupPin;
+      if (newEmail) securityConfig.adminEmail = newEmail;
+
+      localStorage.setItem(STORAGE_SECURITY_KEY, JSON.stringify(securityConfig));
+      if (state.db) {
+        try {
+          await setDoc(doc(state.db, 'aljasra_hader_2026', 'security_config'), {
+            ...securityConfig,
+            updatedAt: new Date().toISOString()
+          });
+        } catch (_) {}
+      }
+
+      document.getElementById('newSupervisorPinInput').value = '';
+      document.getElementById('adminRecoveryEmailInput').value = '';
+      document.getElementById('recoveryEmailLabel').textContent = securityConfig.adminEmail;
+      showToast('تم حفظ رمز المشرفين وبريد الاستعادة بنجاح');
+    });
+
+    const adminResetModal = document.getElementById('adminResetModal');
+    const resetStatusEl = document.getElementById('resetAdminEmailStatus');
+
+    document.getElementById('openAdminResetBtn').addEventListener('click', () => {
+      document.getElementById('resetAdminEmailInput').value = '';
+      resetStatusEl.classList.add('hidden');
+      adminResetModal.classList.remove('hidden');
+      adminResetModal.classList.add('flex');
+    });
+
+    document.getElementById('closeAdminResetModalBtn').addEventListener('click', () => {
+      adminResetModal.classList.add('hidden');
+      adminResetModal.classList.remove('flex');
+    });
+
+    document.getElementById('sendAdminResetBtn').addEventListener('click', async () => {
+      const email = document.getElementById('resetAdminEmailInput').value.trim().toLowerCase();
+      resetStatusEl.classList.remove('hidden');
+
+      if (!email) {
+        resetStatusEl.className = 'text-xs font-bold text-rose-600';
+        resetStatusEl.textContent = 'يرجى إدخال البريد الإلكتروني.';
+        return;
+      }
+
+      if (authInstance && email === securityConfig.adminEmail.toLowerCase()) {
+        try {
+          await sendPasswordResetEmail(authInstance, email);
+          resetStatusEl.className = 'text-xs font-bold text-emerald-700';
+          resetStatusEl.textContent = 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريد الإدارة بنجاح.';
+        } catch (_) {
+          resetStatusEl.className = 'text-xs font-bold text-amber-700';
+          resetStatusEl.textContent = 'تأكد من تفعيل البريد/كلمة المرور في Firebase Auth ووجود هذا البريد في قائمة المستخدمين.';
+        }
+      } else {
+        resetStatusEl.className = 'text-xs font-bold text-rose-600';
+        resetStatusEl.textContent = 'البريد المدخل لا يطابق بريد الإدارة المسجّل في النظام.';
+      }
     });
 
     const attBody = document.getElementById('attendanceTableBody');
